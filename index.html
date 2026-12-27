@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>С Новым годом, любимая</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at center, #2d124d 0%, #120621 70%, #07020e 100%);
+      color: #e8d5ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title {
+      margin-top: 40px;
+      font-size: 20px;
+      letter-spacing: 1px;
+      color: #f4ecff;
+      text-shadow: 0 0 12px rgba(180, 100, 255, 0.65);
+      z-index: 2;
+      text-align: center;
+      padding: 0 16px;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .code-box {
+      width: 92%;
+      max-width: 420px;
+      margin-bottom: 24px;
+      background: rgba(16, 10, 26, 0.78);
+      border: 1px solid rgba(190, 140, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: "SF Mono", Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #d4d4d4;
+      backdrop-filter: blur(8px);
+      z-index: 2;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: #9e8cb8;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .r { background: #ff5f56; }
+    .y { background: #ffbd2e; }
+    .g { background: #27c93f; }
+    .kw { color: #c792ea; }
+    .fn { color: #82aaff; }
+    .str { color: #f1fa8c; }
+    .num { color: #f78c6c; }
+  </style>
+</head>
+<body>
+  <div class="title">С Новым годом, любимая</div>
+  <canvas id="c"></canvas>
+
+  <div class="code-box">
+    <div class="code-header">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span style="margin-left: 6px;">bloom.py — main()</span>
+    </div>
+    <pre><span class="kw">def</span> <span class="fn">render</span>(screen, t):
+    bloom = ease((t - <span class="num">0.7</span>) / <span class="num">4.3</span>)
+    <span class="kw">for</span> layer, (k, _) <span class="kw">in</span> enumerate(LAYERS):
+        <span class="kw">for</span> i <span class="kw">in</span> range(k):
+            p, n = petal(layer, i, u, v, bloom)
+            ch = WORD[(x + y * <span class="num">3</span>) % len(WORD)]
+            screen.put(x, y, ch, purple(shade(n)))</pre>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let W, H, cols, rows;
+    const cell = 11;
+    const WORD = "ЯЛЮБЛЮТЕБЯ*+~#"; // Символы, из которых состоит роза
+
+    // Параметры снега
+    const snowflakes = [];
+    const SNOW_COUNT = 75;
+
+    function initSnow() {
+      snowflakes.length = 0;
+      for (let i = 0; i < SNOW_COUNT; i++) {
+        snowflakes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 2.2 + 0.8,
+          speedY: Math.random() * 0.9 + 0.35,
+          drift: Math.random() * 0.6 - 0.3,
+          alpha: Math.random() * 0.6 + 0.25,
+          wobble: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      cols = Math.floor(W / cell);
+      rows = Math.floor(H / cell);
+      initSnow();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawSnow(now) {
+      ctx.save();
+      ctx.shadowBlur = 0;
+      for (const f of snowflakes) {
+        f.y += f.speedY;
+        f.x += f.drift + Math.sin(now * 0.001 + f.wobble) * 0.25;
+
+        if (f.y > H + 5) {
+          f.y = -5;
+          f.x = Math.random() * W;
+        }
+        if (f.x > W + 5) f.x = -5;
+        if (f.x < -5) f.x = W + 5;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(240, 230, 255, ${f.alpha})`;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    const LAYERS = [
+      { k: 5, len: 0.45 },
+      { k: 7, len: 0.70 },
+      { k: 9, len: 0.98 },
+      { k: 12, len: 1.25 }
+    ];
+
+    function ease(x) {
+      x = Math.max(0, Math.min(1, x));
+      return x * x * (3 - 2 * x);
+    }
+
+    function shade(nz, ny) {
+      const diff = Math.max(0, nz * 0.8 - ny * 0.4);
+      const rim = Math.pow(1 - Math.abs(ny), 2) * 0.35;
+      return Math.min(1, 0.15 + 0.75 * diff + rim);
+    }
+
+    let particles = [];
+    const startTime = performance.now();
+
+    function draw(now) {
+      const t = ((now - startTime) / 1000) % 15;
+      ctx.clearRect(0, 0, W, H);
+
+      // Сначала рисуем падающий снег
+      drawSnow(now);
+
+      const bloom = ease((t - 0.5) / 4.0);
+      const yaw = t * 0.45;
+
+      const scale = Math.min(W, H) * 0.32;
+      const cx = W / 2;
+      const cy = H * 0.46;
+
+      ctx.font = `bold ${cell - 1}px monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (t < 10.5) {
+        particles = [];
+        const zbuf = new Float32Array(cols * rows).fill(Infinity);
+        const charBuf = new Array(cols * rows);
+        const colorBuf = new Array(cols * rows);
+
+        for (let l = 0; l < LAYERS.length; l++) {
+          const { k, len } = LAYERS[l];
+          for (let i = 0; i < k; i++) {
+            const phi = (2 * Math.PI * i) / k + l * 0.7 + yaw;
+            const tilt = (0.15 + 0.32 * l) * (0.3 + 0.7 * bloom);
+
+            for (let u = 0; u <= 1; u += 0.065) {
+              for (let v = -0.5; v <= 0.5; v += 0.08) {
+                const a = tilt + Math.sin(u * Math.PI) * 0.35 * bloom;
+                const r = len * u * (0.4 + 0.6 * bloom);
+                const w = len * 0.6 * Math.pow(Math.sin(Math.PI * u), 0.75) * v;
+
+                const px = r * Math.cos(phi) - w * Math.sin(phi);
+                const py = r * Math.sin(phi) + w * Math.cos(phi);
+                const pz = Math.cos(a) * r - Math.sin(a) * (u * u * 0.4);
+
+                const ry = py * 0.75 - pz * 0.35;
+                const rz = py * 0.35 + pz * 0.75;
+
+                const sx = Math.floor((cx + px * scale) / cell);
+                const sy = Math.floor((cy + ry * scale) / cell);
+
+                if (sx >= 0 && sx < cols && sy >= 0 && sy < rows) {
+                  const idx = sy * cols + sx;
+                  if (rz < zbuf[idx]) {
+                    zbuf[idx] = rz;
+                    const s = shade(Math.cos(phi), u);
+                    const ch = WORD[(sx + sy * 3 + l) % WORD.length];
+                    charBuf[idx] = ch;
+                    // Фиолетовая палитра
+                    const red = Math.floor(110 + 125 * s);
+                    const grn = Math.floor(40 + 85 * s);
+                    const blu = Math.floor(160 + 95 * s);
+                    colorBuf[idx] = `rgb(${red},${grn},${blu})`;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        ctx.shadowColor = '#b347ff';
+        ctx.shadowBlur = 9;
+        for (let sy = 0; sy < rows; sy++) {
+          for (let sx = 0; sx < cols; sx++) {
+            const idx = sy * cols + sx;
+            if (charBuf[idx]) {
+              ctx.fillStyle = colorBuf[idx];
+              ctx.fillText(charBuf[idx], sx * cell + cell / 2, sy * cell + cell / 2);
+              if (Math.random() < 0.08) {
+                particles.push({
+                  x: sx * cell, y: sy * cell,
+                  vx: (Math.random() - 0.5) * 2.5,
+                  vy: -Math.random() * 2 - 0.5,
+                  alpha: 1,
+                  ch: charBuf[idx],
+                  color: colorBuf[idx]
+                });
+              }
+            }
+          }
+        }
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.shadowColor = '#b347ff';
+        ctx.shadowBlur = 7;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.014;
+          if (p.alpha > 0) {
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.fillText(p.ch, p.x, p.y);
+          }
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
