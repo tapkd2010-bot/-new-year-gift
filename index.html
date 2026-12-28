@@ -10,7 +10,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at center, #2d124d 0%, #120621 70%, #07020e 100%);
+      background: radial-gradient(circle at 50% 42%, #2a0e47 0%, #11051f 62%, #06020d 100%);
       color: #e8d5ff;
       font-family: "Cormorant Garamond", Georgia, serif;
       overflow: hidden;
@@ -29,8 +29,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 10;
-      background: radial-gradient(circle at center, rgba(35, 28, 22, 0.72) 0%, rgba(15, 12, 10, 0.9) 100%);
+      z-index: 20;
+      background: radial-gradient(circle at center, rgba(35, 28, 22, 0.78) 0%, rgba(15, 12, 10, 0.94) 100%);
       transition: opacity 0.9s ease, transform 0.9s ease;
       cursor: pointer;
     }
@@ -63,7 +63,6 @@
       perspective: 1000px;
       filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
     }
-
     .env-back {
       position: absolute;
       inset: 0;
@@ -74,7 +73,6 @@
       border-radius: 4px;
       border: 1px solid #bdae93;
     }
-
     .env-letter {
       position: absolute;
       left: 14px;
@@ -91,11 +89,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
       color: #463a2e;
       font-family: "Marck Script", cursive;
       font-size: 24px;
-      letter-spacing: 0.4px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
       transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.42s;
       z-index: 2;
@@ -107,10 +103,7 @@
       border: 1px solid rgba(130, 110, 85, 0.2);
       pointer-events: none;
     }
-    .envelope.open .env-letter {
-      transform: translateY(-88px);
-    }
-
+    .envelope.open .env-letter { transform: translateY(-88px); }
     .env-front {
       position: absolute;
       inset: 0;
@@ -139,7 +132,6 @@
       clip-path: polygon(0 100%, 50% 48%, 100% 100%);
       border-radius: 0 0 4px 4px;
     }
-
     .env-signature {
       position: absolute;
       bottom: 14px;
@@ -156,13 +148,9 @@
       z-index: 4;
       pointer-events: none;
     }
-
     .env-flap {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      top: 0; left: 0; width: 100%; height: 100%;
       background-color: #e8dcc6;
       background-image:
         url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E"),
@@ -174,48 +162,33 @@
       border-radius: 4px 4px 0 0;
       filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.16));
     }
-    .envelope.open .env-flap {
-      transform: rotateX(180deg);
-      z-index: 1;
-      filter: none;
-    }
-
+    .envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; filter: none; }
     .env-seal {
       position: absolute;
-      top: 53%;
-      left: 50%;
+      top: 53%; left: 50%;
       transform: translate(-50%, -50%);
-      width: 40px;
-      height: 40px;
+      width: 40px; height: 40px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 32%, #a83232 0%, #7c1f1f 60%, #521111 100%);
       border: 2px solid rgba(190, 80, 80, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      color: #e6c6b8;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: #e6c6b8;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.42), inset 0 1px 3px rgba(255, 220, 200, 0.25);
       z-index: 5;
       transition: opacity 0.28s ease, transform 0.28s ease;
     }
-    .envelope.open .env-seal {
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.75);
-    }
+    .envelope.open .env-seal { opacity: 0; transform: translate(-50%, -50%) scale(0.75); }
 
-    /* Верхний контейнер: заголовок + подсказка под ним */
+    /* Верхняя часть */
     .top-area {
-      margin-top: 28px;
+      margin-top: 26px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       z-index: 4;
       padding: 0 16px;
     }
-
-    /* Заголовок */
     .title {
       font-family: "Marck Script", cursive;
       font-size: 30px;
@@ -228,11 +201,7 @@
       opacity: 0;
       transition: opacity 1s ease;
     }
-    .title.show {
-      opacity: 1;
-    }
-
-    /* Подсказка прямо под заголовком, над розой */
+    .title.show { opacity: 1; }
     .wait-hint {
       font-family: "Cormorant Garamond", serif;
       font-style: italic;
@@ -248,7 +217,7 @@
       animation: pulseHint 2s infinite ease-in-out;
     }
     @keyframes pulseHint {
-      0%, 100% { opacity: 0.55; }
+      0%, 100% { opacity: 0.5; }
       50% { opacity: 1; }
     }
 
@@ -260,78 +229,63 @@
       z-index: 1;
     }
 
-    /* Обёртка для карточки с поздравлением и подсказки прокрутки */
+    /* Карточка с поздравлением */
     .greeting-wrap {
       position: fixed;
-      top: 46%;
+      top: 45%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.97);
       width: 89%;
       max-width: 470px;
-      max-height: 68vh;
+      max-height: 66vh;
       opacity: 0;
       pointer-events: none;
       transition: opacity 1.3s ease, transform 1.3s ease;
-      z-index: 5;
+      z-index: 6;
       border-radius: 6px;
       overflow: hidden;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6);
     }
     .greeting-wrap.visible {
       opacity: 1;
       transform: translate(-50%, -50%) scale(1);
       pointer-events: auto;
     }
-
-    /* Карточка с поздравлением */
     .greeting {
       width: 100%;
-      max-height: 68vh;
+      max-height: 66vh;
       overflow-y: auto;
-      padding: 26px 24px 36px;
+      padding: 26px 24px 38px;
       background-color: #f9f4ea;
       background-image:
         url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E"),
         linear-gradient(170deg, #fcf9f2 0%, #efe6d5 100%);
       border: 1px solid #d5c7ad;
       border-radius: 6px;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
       color: #362c24;
       font-family: "Cormorant Garamond", Georgia, serif;
       font-size: 18px;
       font-weight: 500;
       line-height: 1.6;
-      letter-spacing: 0.2px;
       text-align: center;
       -webkit-overflow-scrolling: touch;
     }
-    .greeting::before,
-    .greeting::after {
+    .greeting::before, .greeting::after {
       content: "— ✦ —";
       display: block;
       font-size: 12px;
       color: #9e8d75;
       letter-spacing: 2px;
     }
-    .greeting::before {
-      margin-bottom: 12px;
-    }
-    .greeting::after {
-      margin-top: 12px;
-    }
+    .greeting::before { margin-bottom: 12px; }
+    .greeting::after { margin-top: 12px; }
 
-    /* Индикатор «Пролистни чуть ниже ↓» */
     .scroll-hint {
       position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: 0; left: 0; right: 0;
       padding: 18px 0 8px;
       background: linear-gradient(180deg, rgba(239, 230, 213, 0) 0%, rgba(239, 230, 213, 0.94) 58%, #efe6d5 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
       font-family: "Cormorant Garamond", serif;
       font-style: italic;
       font-size: 14px;
@@ -340,9 +294,7 @@
       opacity: 0;
       transition: opacity 0.4s ease;
     }
-    .scroll-hint.show {
-      opacity: 1;
-    }
+    .scroll-hint.show { opacity: 1; }
     .scroll-arrow {
       font-size: 16px;
       line-height: 1;
@@ -353,43 +305,73 @@
       50% { transform: translateY(4px); }
     }
 
+    /* Прокручивающееся окно с кодом bloom.py как на видео */
     .code-box {
-      width: 92%;
-      max-width: 420px;
-      margin-bottom: 18px;
-      background: rgba(16, 10, 26, 0.8);
+      width: 93%;
+      max-width: 430px;
+      margin-bottom: 16px;
+      background: rgba(18, 12, 26, 0.84);
       border: 1px solid rgba(190, 140, 255, 0.16);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 10px 12px;
       font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
-      font-size: 10.5px;
-      line-height: 1.48;
-      color: #d4d4d4;
-      backdrop-filter: blur(8px);
+      font-size: 9.8px;
+      line-height: 1.55;
+      color: #d4cce2;
+      backdrop-filter: blur(10px);
       z-index: 4;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.65);
       opacity: 0;
       transition: opacity 1s ease;
     }
-    .code-box.show {
-      opacity: 1;
-    }
+    .code-box.show { opacity: 1; }
     .code-header {
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-      font-size: 10.5px;
-      color: #a794c4;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 10px;
+      color: #9e8cb8;
     }
+    .code-dots { display: flex; align-items: center; gap: 5px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; }
     .r { background: #ff5f56; }
     .y { background: #ffbd2e; }
     .g { background: #27c93f; }
-    .kw { color: #c792ea; }
+    .code-viewport {
+      height: 112px;
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(180deg, transparent 0%, black 12%, black 88%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 12%, black 88%, transparent 100%);
+    }
+    .code-lines {
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      white-space: pre;
+      will-change: transform;
+    }
+    .cl {
+      display: flex;
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+    .cl.active {
+      background: rgba(190, 110, 255, 0.16);
+    }
+    .ln {
+      width: 22px;
+      flex-shrink: 0;
+      color: rgba(160, 140, 190, 0.45);
+      user-select: none;
+    }
+    .kw { color: #d896ff; }
     .fn { color: #82aaff; }
     .str { color: #f1fa8c; }
     .num { color: #f78c6c; }
+    .cm { color: #6e5c85; }
   </style>
 </head>
 <body>
@@ -425,16 +407,15 @@
 
   <div class="code-box" id="codeBox">
     <div class="code-header">
-      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-      <span style="margin-left: 6px;">bloom.py — main()</span>
+      <div class="code-dots">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span style="margin-left: 6px;">bloom.py — main()</span>
+      </div>
+      <span>×</span>
     </div>
-    <pre><span class="kw">def</span> <span class="fn">render</span>(screen, t):
-    bloom = ease((t - <span class="num">0.7</span>) / <span class="num">4.3</span>)
-    <span class="kw">for</span> layer, (k, _) <span class="kw">in</span> enumerate(LAYERS):
-        <span class="kw">for</span> i <span class="kw">in</span> range(k):
-            p, n = petal(layer, i, u, v, bloom)
-            ch = WORD[(x + y * <span class="num">3</span>) % len(WORD)]
-            screen.put(x, y, ch, purple(shade(n)))</pre>
+    <div class="code-viewport">
+      <div class="code-lines" id="codeLines"></div>
+    </div>
   </div>
 
   <script>
@@ -448,9 +429,60 @@
     const envelopeEl = document.getElementById('envelope');
     const titleEl = document.getElementById('title');
     const codeBoxEl = document.getElementById('codeBox');
+    const codeLinesEl = document.getElementById('codeLines');
+
+    // Код для прокрутки в окне bloom.py
+    const CODE_TEXT = [
+      `<span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):`,
+      `    k, length = LAYERS[layer]`,
+      `    phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.67</span>`,
+      `    tilt = mix(<span class="num">0.06</span>, <span class="num">0.30</span> + layer * <span class="num">0.21</span>, ease(bloom))`,
+      `    a = tilt + curl(layer, bloom) * u * u`,
+      `    width = length * math.sin(math.pi * u) ** <span class="num">0.75</span>`,
+      `    <span class="kw">return</span> rotate(phi, along(u * length, a), v * width)`,
+      ``,
+      `<span class="kw">def</span> <span class="fn">shade</span>(normal, light=(-<span class="num">0.45</span>, -<span class="num">0.70</span>, <span class="num">0.55</span>)):`,
+      `    diffuse = max(<span class="num">0.0</span>, dot(normal, light))`,
+      `    rim = (<span class="num">1</span> - abs(normal.y)) ** <span class="num">2</span> * <span class="num">0.35</span>`,
+      `    <span class="kw">return</span> <span class="num">0.10</span> + <span class="num">0.78</span> * diffuse + rim`,
+      ``,
+      `<span class="kw">def</span> <span class="fn">render</span>(screen, t):`,
+      `    bloom = ease((t - <span class="num">0.7</span>) / <span class="num">4.3</span>)`,
+      `    zbuf = [math.inf] * screen.cols * screen.rows`,
+      `    <span class="kw">for</span> layer, (k, _) <span class="kw">in</span> enumerate(LAYERS):`,
+      `        <span class="kw">for</span> i <span class="kw">in</span> range(k):`,
+      `            <span class="kw">for</span> u, v <span class="kw">in</span> grid(<span class="num">16</span>, <span class="num">13</span>):`,
+      `                p, n = petal(layer, i, u, v, bloom)`,
+      `                x, y, depth = project(p, yaw=t * <span class="num">0.45</span>)`,
+      `                <span class="kw">if</span> depth &lt; zbuf[y][x]:`,
+      `                    zbuf[y][x] = depth`,
+      `                    ch = WORD[(x + y * <span class="num">3</span>) % len(WORD)]`,
+      `                    screen.put(x, y, ch, purple(shade(n)))`,
+      `    screen.glow(radius=<span class="num">5</span>, strength=<span class="num">0.55</span>)`,
+      ``,
+      `<span class="kw">def</span> <span class="fn">dissolve</span>(screen, t):`,
+      `    <span class="kw">for</span> p <span class="kw">in</span> screen.particles():`,
+      `        p.vx += <span class="num">60</span> * dt`,
+      `        p.x += p.vx * dt`,
+      `        p.y += math.sin(t * <span class="num">3</span> + p.phase) * <span class="num">18</span> * dt`,
+      `        p.fade(<span class="num">1.7</span>)`,
+      ``,
+      `<span class="kw">def</span> <span class="fn">main</span>():`,
+      `    screen = Screen(title=<span class="str">"С Новым годом, любимая"</span>)`,
+      `    <span class="kw">while</span> screen.open:`,
+      `        t = screen.time % <span class="num">32</span>`,
+      `        render(screen, t) <span class="kw">if</span> t &lt; <span class="num">10.6</span> <span class="kw">else</span> dissolve(screen)`,
+      `        screen.flip(fps=<span class="num">60</span>)`
+    ];
+
+    codeLinesEl.innerHTML = CODE_TEXT.map((line, i) =>
+      `<div class="cl" data-i="${i}"><span class="ln">${i + 1}</span><span>${line}</span></div>`
+    ).join('');
+    const lineEls = Array.from(codeLinesEl.querySelectorAll('.cl'));
+    const LINE_H = 15.2;
 
     let W, H, cols, rows;
-    const cell = 7;
+    const cell = 6; // Высокая плотность символов, как в видео
     const WORD = "ЯЛЮБЛЮТЕБЯ*+~#";
 
     let started = false;
@@ -460,13 +492,8 @@
     function updateScrollHint() {
       const hasMore = greetingEl.scrollHeight - greetingEl.clientHeight > 8;
       const atBottom = greetingEl.scrollTop + greetingEl.clientHeight >= greetingEl.scrollHeight - 10;
-      if (hasMore && !atBottom) {
-        scrollHintEl.classList.add('show');
-      } else {
-        scrollHintEl.classList.remove('show');
-      }
+      scrollHintEl.classList.toggle('show', hasMore && !atBottom);
     }
-
     greetingEl.addEventListener('scroll', updateScrollHint);
     window.addEventListener('resize', updateScrollHint);
 
@@ -474,7 +501,6 @@
       if (envelopeOpened) return;
       envelopeOpened = true;
       envelopeEl.classList.add('open');
-
       setTimeout(() => {
         envelopeOverlay.classList.add('hide');
         titleEl.classList.add('show');
@@ -483,23 +509,32 @@
         startTime = performance.now();
       }, 1500);
     }
-
     envelopeOverlay.addEventListener('click', openEnvelope);
 
+    // Снег и мягкие боке-блики на фоне
     const snowflakes = [];
-    const SNOW_COUNT = 75;
+    const bokeh = [];
 
-    function initSnow() {
+    function initAmbient() {
       snowflakes.length = 0;
-      for (let i = 0; i < SNOW_COUNT; i++) {
+      for (let i = 0; i < 65; i++) {
         snowflakes.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          r: Math.random() * 2.2 + 0.8,
-          speedY: Math.random() * 0.9 + 0.35,
-          drift: Math.random() * 0.6 - 0.3,
-          alpha: Math.random() * 0.5 + 0.2,
+          x: Math.random() * W, y: Math.random() * H,
+          r: Math.random() * 1.9 + 0.6,
+          speedY: Math.random() * 0.8 + 0.3,
+          drift: Math.random() * 0.5 - 0.25,
+          alpha: Math.random() * 0.45 + 0.15,
           wobble: Math.random() * Math.PI * 2
+        });
+      }
+      bokeh.length = 0;
+      for (let i = 0; i < 10; i++) {
+        bokeh.push({
+          x: Math.random() * W, y: Math.random() * H,
+          r: Math.random() * 18 + 10,
+          speedY: Math.random() * 0.25 + 0.1,
+          phase: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.12 + 0.05
         });
       }
     }
@@ -509,25 +544,33 @@
       H = canvas.height = window.innerHeight;
       cols = Math.floor(W / cell);
       rows = Math.floor(H / cell);
-      initSnow();
+      initAmbient();
     }
     window.addEventListener('resize', resize);
     resize();
 
-    function drawSnow(now) {
+    function drawAmbient(now) {
       ctx.save();
       ctx.shadowBlur = 0;
+      // Боке-блики
+      for (const b of bokeh) {
+        b.y -= b.speedY;
+        if (b.y < -30) { b.y = H + 30; b.x = Math.random() * W; }
+        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+        g.addColorStop(0, `rgba(210, 120, 255, ${b.alpha})`);
+        g.addColorStop(1, 'rgba(210, 120, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Снег
       for (const f of snowflakes) {
         f.y += f.speedY;
         f.x += f.drift + Math.sin(now * 0.001 + f.wobble) * 0.25;
-
-        if (f.y > H + 5) {
-          f.y = -5;
-          f.x = Math.random() * W;
-        }
+        if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
         if (f.x > W + 5) f.x = -5;
         if (f.x < -5) f.x = W + 5;
-
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(240, 230, 255, ${f.alpha})`;
@@ -536,11 +579,15 @@
       ctx.restore();
     }
 
+    // 7 плотных слоёв лепестков, как в видео
     const LAYERS = [
-      { k: 5, len: 0.45 },
-      { k: 7, len: 0.72 },
-      { k: 9, len: 1.02 },
-      { k: 12, len: 1.32 }
+      { k: 4, len: 0.30, curl: 0.25 },
+      { k: 5, len: 0.44, curl: 0.35 },
+      { k: 6, len: 0.58, curl: 0.45 },
+      { k: 7, len: 0.74, curl: 0.55 },
+      { k: 8, len: 0.90, curl: 0.68 },
+      { k: 9, len: 1.08, curl: 0.80 },
+      { k: 11, len: 1.26, curl: 0.92 }
     ];
 
     function ease(x) {
@@ -548,32 +595,48 @@
       return x * x * (3 - 2 * x);
     }
 
-    function shade(nz, ny) {
-      const diff = Math.max(0, nz * 0.8 - ny * 0.4);
-      const rim = Math.pow(1 - Math.abs(ny), 2) * 0.35;
-      return Math.min(1, 0.22 + 0.78 * diff + rim);
+    function shade(nx, ny, nz) {
+      const lx = -0.45, ly = -0.70, lz = 0.55;
+      const diff = Math.max(0, nx * lx + ny * ly + nz * lz);
+      const rim = Math.pow(1 - Math.abs(nz), 2.1) * 0.52;
+      return Math.min(1, 0.12 + 0.78 * diff + rim);
     }
 
     let particles = [];
+    let lastActiveLine = -1;
 
     function draw(now) {
       ctx.clearRect(0, 0, W, H);
-      drawSnow(now);
+      drawAmbient(now);
 
       if (!started) {
         requestAnimationFrame(draw);
         return;
       }
 
-      const t = ((now - startTime) / 1000) % 32;
+      const elapsed = (now - startTime) / 1000;
+      const t = elapsed % 32;
 
-      if (t >= 0 && t < 10.5) {
+      // Плавная прокрутка кода bloom.py
+      const scrollProgress = Math.min(1, (t % 15) / 14.2);
+      const maxScroll = Math.max(0, (CODE_TEXT.length - 6) * LINE_H);
+      codeLinesEl.style.transform = `translateY(${-scrollProgress * maxScroll}px)`;
+      const activeIdx = Math.min(CODE_TEXT.length - 1, Math.floor(scrollProgress * CODE_TEXT.length));
+      if (activeIdx !== lastActiveLine) {
+        if (lastActiveLine >= 0 && lineEls[lastActiveLine]) lineEls[lastActiveLine].classList.remove('active');
+        if (lineEls[activeIdx]) lineEls[activeIdx].classList.add('active');
+        lastActiveLine = activeIdx;
+      }
+
+      // Подсказка сверху под заголовком
+      if (t >= 0 && t < 10.6) {
         waitHintEl.classList.add('visible');
       } else {
         waitHintEl.classList.remove('visible');
       }
 
-      if (t >= 12.0 && t < 30.0) {
+      // Поздравление
+      if (t >= 12.2 && t < 30.0) {
         if (!greetingWrapEl.classList.contains('visible')) {
           greetingWrapEl.classList.add('visible');
           updateScrollHint();
@@ -582,41 +645,54 @@
         greetingWrapEl.classList.remove('visible');
       }
 
-      const bloom = ease((t - 0.5) / 4.0);
-      const yaw = t * 0.45;
-
-      const scale = Math.min(W * 0.36, H * 0.28);
+      const bloom = ease((t - 0.5) / 4.2);
+      const yaw = t * 0.38;
+      const scale = Math.min(W * 0.38, H * 0.27);
       const cx = W / 2;
-      const cy = H * 0.44;
+      const cy = H * 0.43;
 
-      ctx.font = `bold ${cell + 1}px monospace`;
+      ctx.font = `bold ${cell + 1}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      if (t < 10.5) {
+      if (t < 10.6) {
         particles = [];
-        const zbuf = new Float32Array(cols * rows).fill(Infinity);
-        const charBuf = new Array(cols * rows);
-        const colorBuf = new Array(cols * rows);
+        const total = cols * rows;
+        const zbuf = new Float32Array(total).fill(Infinity);
+        const charBuf = new Array(total);
+        const colorBuf = new Array(total);
+        const brightBuf = new Float32Array(total);
 
         for (let l = 0; l < LAYERS.length; l++) {
-          const { k, len } = LAYERS[l];
+          const { k, len, curl } = LAYERS[l];
           for (let i = 0; i < k; i++) {
-            const phi = (2 * Math.PI * i) / k + l * 0.7 + yaw;
-            const tilt = (0.15 + 0.32 * l) * (0.3 + 0.7 * bloom);
+            const phi = (2 * Math.PI * i) / k + l * 0.67 + yaw;
+            const cosP = Math.cos(phi), sinP = Math.sin(phi);
+            const tilt = (0.08 + 0.24 * l) * (0.28 + 0.72 * bloom);
 
-            for (let u = 0; u <= 1; u += 0.032) {
-              for (let v = -0.5; v <= 0.5; v += 0.04) {
-                const a = tilt + Math.sin(u * Math.PI) * 0.35 * bloom;
-                const r = len * u * (0.45 + 0.55 * bloom);
-                const w = len * 0.65 * Math.pow(Math.sin(Math.PI * u), 0.75) * v;
+            for (let u = 0; u <= 1; u += 0.036) {
+              const widthFactor = Math.pow(Math.sin(Math.PI * u), 0.72);
+              const rBase = len * u * (0.35 + 0.65 * bloom);
+              const a = tilt + curl * bloom * u * u;
+              const cosA = Math.cos(a), sinA = Math.sin(a);
 
-                const px = r * Math.cos(phi) - w * Math.sin(phi);
-                const py = r * Math.sin(phi) + w * Math.cos(phi);
-                const pz = Math.cos(a) * r - Math.sin(a) * (u * u * 0.4);
+              for (let v = -0.5; v <= 0.5; v += 0.048) {
+                const wave = Math.sin(v * Math.PI * 2.5 + u * 3) * 0.04 * u;
+                const w = len * 0.68 * widthFactor * v;
+                const r = rBase + wave;
 
-                const ry = py * 0.75 - pz * 0.35;
-                const rz = py * 0.35 + pz * 0.75;
+                // 3D позиция точки лепестка
+                const lx = r;
+                const ly = w;
+                const lz = -Math.sin(a) * r * 0.42 + (v * v) * 0.35 * len * u;
+
+                const px = lx * cosP - ly * sinP;
+                const py = lx * sinP + ly * cosP;
+                const pz = lz * cosA - u * 0.18 * sinA;
+
+                // Лёгкий наклон к камере (как в видео)
+                const ry = py * 0.78 - pz * 0.26;
+                const rz = py * 0.26 + pz * 0.78;
 
                 const sx = Math.floor((cx + px * scale) / cell);
                 const sy = Math.floor((cy + ry * scale) / cell);
@@ -625,13 +701,31 @@
                   const idx = sy * cols + sx;
                   if (rz < zbuf[idx]) {
                     zbuf[idx] = rz;
-                    const s = shade(Math.cos(phi), u);
-                    const ch = WORD[(sx + sy * 3 + l) % WORD.length];
-                    charBuf[idx] = ch;
-                    const red = Math.floor(135 + 120 * s);
-                    const grn = Math.floor(45 + 95 * s);
-                    const blu = Math.floor(190 + 65 * s);
-                    colorBuf[idx] = `rgb(${red},${grn},${blu})`;
+
+                    // Нормаль для объёмной светотени и яркого края (rim)
+                    const nx = cosP * cosA;
+                    const ny = sinP * cosA;
+                    const nz = sinA + (1 - widthFactor) * 0.45;
+                    const lenN = Math.hypot(nx, ny, nz) || 1;
+                    const s = shade(nx / lenN, ny / lenN, nz / lenN);
+
+                    // Золотистая серединка как в видео
+                    const isCenter = (l === 0 && u < 0.24);
+                    const edgeGlow = Math.abs(v) > 0.38 || u > 0.88 ? 0.16 : 0;
+                    const finalS = Math.min(1, s + edgeGlow);
+
+                    charBuf[idx] = WORD[(sx + sy * 3 + l) % WORD.length];
+                    brightBuf[idx] = finalS;
+
+                    if (isCenter) {
+                      colorBuf[idx] = `rgb(${Math.floor(215 + 40 * finalS)},${Math.floor(175 + 55 * finalS)},${Math.floor(70 + 60 * finalS)})`;
+                    } else {
+                      // Глубокий бархатный фиолетовый -> неоново-лавандовый край
+                      const red = Math.floor(85 + 160 * finalS);
+                      const grn = Math.floor(16 + 115 * finalS * finalS);
+                      const blu = Math.floor(135 + 120 * finalS);
+                      colorBuf[idx] = `rgb(${red},${grn},${blu})`;
+                    }
                   }
                 }
               }
@@ -639,19 +733,23 @@
           }
         }
 
-        ctx.shadowColor = '#c05cff';
-        ctx.shadowBlur = 10;
+        // Рисуем символы с мягким фиолетовым свечением
+        ctx.shadowColor = '#b84dff';
+        ctx.shadowBlur = 7;
         for (let sy = 0; sy < rows; sy++) {
           for (let sx = 0; sx < cols; sx++) {
             const idx = sy * cols + sx;
             if (charBuf[idx]) {
               ctx.fillStyle = colorBuf[idx];
               ctx.fillText(charBuf[idx], sx * cell + cell / 2, sy * cell + cell / 2);
-              if (Math.random() < 0.03) {
+              // Собираем частицы для распада
+              if (Math.random() < 0.04) {
                 particles.push({
-                  x: sx * cell, y: sy * cell,
-                  vx: (Math.random() - 0.5) * 2.5,
-                  vy: -Math.random() * 2 - 0.5,
+                  x: sx * cell + cell / 2,
+                  y: sy * cell + cell / 2,
+                  vx: Math.random() * 1.4 + 0.4,
+                  vy: -Math.random() * 1.2 - 0.15,
+                  phase: Math.random() * Math.PI * 2,
                   alpha: 1,
                   ch: charBuf[idx],
                   color: colorBuf[idx]
@@ -661,13 +759,15 @@
           }
         }
         ctx.shadowBlur = 0;
-      } else if (t < 15.0) {
-        ctx.shadowColor = '#c05cff';
-        ctx.shadowBlur = 8;
+      } else if (t < 14.5) {
+        // Распад на частицы (как в dissolve() на видео)
+        ctx.shadowColor = '#b84dff';
+        ctx.shadowBlur = 6;
         for (const p of particles) {
+          p.vx += 0.06;
           p.x += p.vx;
-          p.y += p.vy;
-          p.alpha -= 0.014;
+          p.y += p.vy + Math.sin(t * 3 + p.phase) * 0.65;
+          p.alpha -= 0.015;
           if (p.alpha > 0) {
             ctx.globalAlpha = p.alpha;
             ctx.fillStyle = p.color;
@@ -685,3 +785,4 @@
   </script>
 </body>
 </html>
+
