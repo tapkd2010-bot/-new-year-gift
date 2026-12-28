@@ -4,18 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>С Новым годом, любимая</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Marck+Script&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: radial-gradient(circle at center, #2d124d 0%, #120621 70%, #07020e 100%);
       color: #e8d5ff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Cormorant Garamond", Georgia, serif;
       overflow: hidden;
       height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
+    }
+
+    /* Текстура бумаги (SVG noise) */
+    .paper-texture {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.075'/%3E%3C/svg%3E");
     }
 
     /* Конверт */
@@ -27,66 +35,90 @@
       align-items: center;
       justify-content: center;
       z-index: 10;
+      background: radial-gradient(circle at center, rgba(35, 28, 22, 0.72) 0%, rgba(15, 12, 10, 0.9) 100%);
       transition: opacity 0.9s ease, transform 0.9s ease;
       cursor: pointer;
     }
     .envelope-overlay.hide {
       opacity: 0;
-      transform: scale(1.08);
+      transform: scale(1.04);
       pointer-events: none;
     }
     .envelope-hint {
-      margin-top: 28px;
-      font-size: 15px;
+      margin-top: 32px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 19px;
       letter-spacing: 0.6px;
-      color: #dfc8ff;
-      text-shadow: 0 0 10px rgba(180, 100, 255, 0.7);
-      opacity: 0.9;
-      animation: pulse 1.8s infinite ease-in-out;
+      color: #e8dfd1;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      animation: pulse 2s infinite ease-in-out;
       text-align: center;
       padding: 0 20px;
     }
     @keyframes pulse {
-      0%, 100% { opacity: 0.55; }
-      50% { opacity: 1; }
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 0.95; }
     }
 
     .envelope {
       position: relative;
-      width: 240px;
-      height: 155px;
-      perspective: 900px;
-      filter: drop-shadow(0 16px 34px rgba(150, 60, 255, 0.45));
+      width: 260px;
+      height: 170px;
+      perspective: 1000px;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
     }
+
+    /* Внутренняя задняя стенка конверта */
     .env-back {
       position: absolute;
       inset: 0;
-      background: linear-gradient(145deg, #321654, #1e0b36);
-      border-radius: 10px;
-      border: 1px solid rgba(205, 160, 255, 0.35);
+      background-color: #dfd3be;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, #cbbca2 0%, #e4d8c3 100%);
+      border-radius: 4px;
+      border: 1px solid #bdae93;
     }
+
+    /* Лист бумаги внутри */
     .env-letter {
       position: absolute;
       left: 14px;
       right: 14px;
-      bottom: 10px;
-      height: 130px;
-      background: linear-gradient(180deg, #f9f2ff 0%, #e5cffc 100%);
-      border-radius: 8px;
+      bottom: 8px;
+      height: 148px;
+      background-color: #faf6ee;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, #fdfaf3 0%, #f1e9d8 100%);
+      border-radius: 2px;
+      border: 1px solid #e0d5c1;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: #4a1c78;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      box-shadow: 0 0 24px rgba(210, 150, 255, 0.55);
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+      gap: 6px;
+      color: #463a2e;
+      font-family: "Marck Script", cursive;
+      font-size: 24px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.42s;
       z-index: 2;
     }
-    .envelope.open .env-letter {
-      transform: translateY(-78px);
+    .env-letter::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(130, 110, 85, 0.2);
+      pointer-events: none;
     }
+    .envelope.open .env-letter {
+      transform: translateY(-88px);
+    }
+
+    /* Передние кармашки конверта */
     .env-front {
       position: absolute;
       inset: 0;
@@ -97,67 +129,102 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(160deg, #4b227a, #2c114d);
+      background-color: #ece2cf;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E"),
+        linear-gradient(155deg, #f1e8d6 0%, #dcd0b8 100%);
       clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
-      border-radius: 0 0 10px 10px;
+      border-radius: 0 0 4px 4px;
     }
     .env-front::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(0deg, #3c1866 0%, #5b2a91 100%);
+      background-color: #e4d8c1;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E"),
+        linear-gradient(0deg, #d7cab0 0%, #f0e6d2 100%);
       clip-path: polygon(0 100%, 50% 48%, 100% 100%);
-      border-radius: 0 0 10px 10px;
-      opacity: 0.85;
+      border-radius: 0 0 4px 4px;
     }
+
+    /* Подпись чернилами на конверте */
+    .env-signature {
+      position: absolute;
+      bottom: 14px;
+      left: 12px;
+      right: 12px;
+      text-align: center;
+      font-family: "Marck Script", cursive;
+      font-size: 16.5px;
+      line-height: 1.15;
+      color: rgba(24, 34, 68, 0.86);
+      transform: rotate(-1.5deg);
+      text-shadow: 0 0 1px rgba(24, 34, 68, 0.25);
+      mix-blend-mode: multiply;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Верхний клапан */
     .env-flap {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
-      background: linear-gradient(180deg, #6b33ab 0%, #441c72 100%);
+      background-color: #e8dcc6;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, #f3ebdc 0%, #d8cbb0 100%);
       clip-path: polygon(0 0, 100% 0, 50% 56%);
       transform-origin: top center;
-      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
       z-index: 4;
-      border-radius: 10px 10px 0 0;
+      border-radius: 4px 4px 0 0;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.16));
     }
     .envelope.open .env-flap {
       transform: rotateX(180deg);
       z-index: 1;
+      filter: none;
     }
+
+    /* Сургучная печать */
     .env-seal {
       position: absolute;
-      top: 52%;
+      top: 53%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #f5e6ff 0%, #b86bff 55%, #6d28b5 100%);
-      border: 2px solid rgba(255, 255, 255, 0.55);
+      background: radial-gradient(circle at 35% 32%, #a83232 0%, #7c1f1f 60%, #521111 100%);
+      border: 2px solid rgba(190, 80, 80, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      color: #fff;
-      box-shadow: 0 0 18px rgba(200, 120, 255, 0.85);
+      font-size: 16px;
+      color: #e6c6b8;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.42), inset 0 1px 3px rgba(255, 220, 200, 0.25);
       z-index: 5;
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transition: opacity 0.28s ease, transform 0.28s ease;
     }
     .envelope.open .env-seal {
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.5);
+      transform: translate(-50%, -50%) scale(0.75);
     }
 
-    /* Основной экран */
+    /* Заголовок */
     .title {
-      margin-top: 32px;
-      font-size: 20px;
-      letter-spacing: 1px;
-      color: #f4ecff;
-      text-shadow: 0 0 14px rgba(180, 100, 255, 0.75);
+      margin-top: 28px;
+      font-family: "Marck Script", cursive;
+      font-size: 30px;
+      letter-spacing: 0.6px;
+      background: linear-gradient(180deg, #ffffff 0%, #e6c6ff 65%, #c78aff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 12px rgba(180, 100, 255, 0.65));
       z-index: 2;
       text-align: center;
       padding: 0 16px;
@@ -167,41 +234,90 @@
     .title.show {
       opacity: 1;
     }
+
     canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
     }
+
+    /* Подсказка во время анимации розы */
+    .wait-hint {
+      position: fixed;
+      bottom: 138px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 16px;
+      letter-spacing: 0.6px;
+      color: #e6d1ff;
+      text-shadow: 0 0 10px rgba(190, 110, 255, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    .wait-hint.visible {
+      animation: pulseHint 2.2s infinite ease-in-out;
+    }
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.92; }
+    }
+
+    /* Карточка с поздравлением */
     .greeting {
       position: fixed;
       top: 46%;
       left: 50%;
-      transform: translate(-50%, -50%);
-      width: 88%;
-      max-width: 460px;
+      transform: translate(-50%, -50%) scale(0.97);
+      width: 89%;
+      max-width: 470px;
       max-height: 68vh;
       overflow-y: auto;
-      padding: 22px 20px;
-      background: rgba(18, 9, 32, 0.62);
-      border: 1px solid rgba(190, 140, 255, 0.22);
-      border-radius: 16px;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 0 36px rgba(150, 70, 255, 0.22);
-      color: #f5ecff;
-      font-size: 15px;
-      line-height: 1.62;
+      padding: 26px 24px;
+      background-color: #f9f4ea;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E"),
+        linear-gradient(170deg, #fcf9f2 0%, #efe6d5 100%);
+      border: 1px solid #d5c7ad;
+      border-radius: 6px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+      color: #362c24;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.6;
+      letter-spacing: 0.2px;
       text-align: center;
-      text-shadow: 0 0 10px rgba(180, 110, 255, 0.35);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 1.4s ease;
+      transition: opacity 1.3s ease, transform 1.3s ease;
       z-index: 3;
+    }
+    .greeting::before,
+    .greeting::after {
+      content: "— ✦ —";
+      display: block;
+      font-size: 12px;
+      color: #9e8d75;
+      letter-spacing: 2px;
+    }
+    .greeting::before {
+      margin-bottom: 12px;
+    }
+    .greeting::after {
+      margin-top: 12px;
     }
     .greeting.visible {
       opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
       pointer-events: auto;
     }
+
     .code-box {
       width: 92%;
       max-width: 420px;
@@ -210,9 +326,9 @@
       border: 1px solid rgba(190, 140, 255, 0.16);
       border-radius: 12px;
       padding: 12px 14px;
-      font-family: "SF Mono", Consolas, monospace;
-      font-size: 11px;
-      line-height: 1.45;
+      font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1.48;
       color: #d4d4d4;
       backdrop-filter: blur(8px);
       z-index: 2;
@@ -228,8 +344,8 @@
       align-items: center;
       gap: 6px;
       margin-bottom: 8px;
-      font-size: 11px;
-      color: #9e8cb8;
+      font-size: 10.5px;
+      color: #a794c4;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; }
     .r { background: #ff5f56; }
@@ -242,20 +358,23 @@
   </style>
 </head>
 <body>
-  <!-- Новогодний конверт -->
+  <!-- Бумажный новогодний конверт -->
   <div class="envelope-overlay" id="envelopeOverlay">
     <div class="envelope" id="envelope">
       <div class="env-back"></div>
-      <div class="env-letter">С Новым годом ❄️</div>
+      <div class="env-letter">С Новым годом</div>
       <div class="env-front"></div>
+      <div class="env-signature">От любимого парня, Андрея</div>
       <div class="env-flap"></div>
-      <div class="env-seal">❄</div>
+      <div class="env-seal">✦</div>
     </div>
     <div class="envelope-hint">Нажми на конверт, чтобы открыть</div>
   </div>
 
   <div class="title" id="title">С Новым годом, любимая</div>
   <canvas id="c"></canvas>
+
+  <div class="wait-hint" id="waitHint">Дождись конца анимации...</div>
 
   <div class="greeting" id="greeting">
     С Новым годом, любимая. Честно, за этот год я ещё сильнее понял, как много ты для меня значишь. Понял, как ты мне дорога и важна, и что каждый день рядом с тобой для меня — отдельная краска, которая с каждым разом привносит всё больше цветов в мою жизнь. Рядом с тобой даже сложный день становится понятнее — в твоём голосе, взгляде и мелочах есть своя тихая магия. Магия, способная вмиг успокоить меня, приручить, как верного питомца. Хочу, чтобы в новом году у тебя было больше лёгкости, тишины внутри и сил на всё, что тебе дорого. Пусть мечты сбываются вовремя, а я всегда буду рядом и всегда буду любить тебя.
@@ -279,6 +398,7 @@
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
     const greetingEl = document.getElementById('greeting');
+    const waitHintEl = document.getElementById('waitHint');
     const envelopeOverlay = document.getElementById('envelopeOverlay');
     const envelopeEl = document.getElementById('envelope');
     const titleEl = document.getElementById('title');
@@ -297,17 +417,15 @@
       envelopeOpened = true;
       envelopeEl.classList.add('open');
 
-      // Через 1.3 сек убираем конверт и запускаем розу
       setTimeout(() => {
         envelopeOverlay.classList.add('hide');
         titleEl.classList.add('show');
         codeBoxEl.classList.add('show');
         started = true;
         startTime = performance.now();
-      }, 1300);
+      }, 1500);
     }
 
-    // Открывается только по нажатию на экран/конверт
     envelopeOverlay.addEventListener('click', openEnvelope);
 
     const snowflakes = [];
@@ -390,6 +508,12 @@
       }
 
       const t = ((now - startTime) / 1000) % 32;
+
+      if (t >= 0.4 && t < 10.2) {
+        waitHintEl.classList.add('visible');
+      } else {
+        waitHintEl.classList.remove('visible');
+      }
 
       if (t >= 12.0 && t < 30.0) {
         greetingEl.classList.add('visible');
