@@ -21,11 +21,6 @@
       justify-content: space-between;
     }
 
-    /* Текстура бумаги (SVG noise) */
-    .paper-texture {
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.075'/%3E%3C/svg%3E");
-    }
-
     /* Конверт */
     .envelope-overlay {
       position: fixed;
@@ -69,7 +64,6 @@
       filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
     }
 
-    /* Внутренняя задняя стенка конверта */
     .env-back {
       position: absolute;
       inset: 0;
@@ -81,7 +75,6 @@
       border: 1px solid #bdae93;
     }
 
-    /* Лист бумаги внутри */
     .env-letter {
       position: absolute;
       left: 14px;
@@ -118,7 +111,6 @@
       transform: translateY(-88px);
     }
 
-    /* Передние кармашки конверта */
     .env-front {
       position: absolute;
       inset: 0;
@@ -148,7 +140,6 @@
       border-radius: 0 0 4px 4px;
     }
 
-    /* Подпись чернилами на конверте */
     .env-signature {
       position: absolute;
       bottom: 14px;
@@ -166,7 +157,6 @@
       pointer-events: none;
     }
 
-    /* Верхний клапан */
     .env-flap {
       position: absolute;
       top: 0;
@@ -190,7 +180,6 @@
       filter: none;
     }
 
-    /* Сургучная печать */
     .env-seal {
       position: absolute;
       top: 53%;
@@ -215,9 +204,19 @@
       transform: translate(-50%, -50%) scale(0.75);
     }
 
+    /* Верхний контейнер: заголовок + подсказка под ним */
+    .top-area {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 4;
+      padding: 0 16px;
+    }
+
     /* Заголовок */
     .title {
-      margin-top: 28px;
       font-family: "Marck Script", cursive;
       font-size: 30px;
       letter-spacing: 0.6px;
@@ -225,9 +224,7 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 0 12px rgba(180, 100, 255, 0.65));
-      z-index: 2;
       text-align: center;
-      padding: 0 16px;
       opacity: 0;
       transition: opacity 1s ease;
     }
@@ -235,41 +232,36 @@
       opacity: 1;
     }
 
+    /* Подсказка прямо под заголовком, над розой */
+    .wait-hint {
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      color: #f0e0ff;
+      text-shadow: 0 0 12px rgba(190, 110, 255, 0.85);
+      text-align: center;
+      display: none;
+    }
+    .wait-hint.visible {
+      display: block;
+      animation: pulseHint 2s infinite ease-in-out;
+    }
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
     canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
+      z-index: 1;
     }
 
-    /* Подсказка во время анимации розы */
-    .wait-hint {
-      position: fixed;
-      bottom: 138px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: "Cormorant Garamond", serif;
-      font-style: italic;
-      font-size: 16px;
-      letter-spacing: 0.6px;
-      color: #e6d1ff;
-      text-shadow: 0 0 10px rgba(190, 110, 255, 0.7);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.8s ease;
-      z-index: 2;
-      white-space: nowrap;
-    }
-    .wait-hint.visible {
-      animation: pulseHint 2.2s infinite ease-in-out;
-    }
-    @keyframes pulseHint {
-      0%, 100% { opacity: 0.45; }
-      50% { opacity: 0.92; }
-    }
-
-    /* Карточка с поздравлением */
-    .greeting {
+    /* Обёртка для карточки с поздравлением и подсказки прокрутки */
+    .greeting-wrap {
       position: fixed;
       top: 46%;
       left: 50%;
@@ -277,15 +269,33 @@
       width: 89%;
       max-width: 470px;
       max-height: 68vh;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.3s ease, transform 1.3s ease;
+      z-index: 5;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+    }
+    .greeting-wrap.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Карточка с поздравлением */
+    .greeting {
+      width: 100%;
+      max-height: 68vh;
       overflow-y: auto;
-      padding: 26px 24px;
+      padding: 26px 24px 36px;
       background-color: #f9f4ea;
       background-image:
         url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E"),
         linear-gradient(170deg, #fcf9f2 0%, #efe6d5 100%);
       border: 1px solid #d5c7ad;
       border-radius: 6px;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
       color: #362c24;
       font-family: "Cormorant Garamond", Georgia, serif;
       font-size: 18px;
@@ -293,10 +303,7 @@
       line-height: 1.6;
       letter-spacing: 0.2px;
       text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 1.3s ease, transform 1.3s ease;
-      z-index: 3;
+      -webkit-overflow-scrolling: touch;
     }
     .greeting::before,
     .greeting::after {
@@ -312,10 +319,38 @@
     .greeting::after {
       margin-top: 12px;
     }
-    .greeting.visible {
+
+    /* Индикатор «Пролистни чуть ниже ↓» */
+    .scroll-hint {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 18px 0 8px;
+      background: linear-gradient(180deg, rgba(239, 230, 213, 0) 0%, rgba(239, 230, 213, 0.94) 58%, #efe6d5 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 14px;
+      color: #6b5842;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .scroll-hint.show {
       opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-      pointer-events: auto;
+    }
+    .scroll-arrow {
+      font-size: 16px;
+      line-height: 1;
+      animation: bounceDown 1.6s infinite ease-in-out;
+    }
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
     }
 
     .code-box {
@@ -331,7 +366,7 @@
       line-height: 1.48;
       color: #d4d4d4;
       backdrop-filter: blur(8px);
-      z-index: 2;
+      z-index: 4;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
       opacity: 0;
       transition: opacity 1s ease;
@@ -371,13 +406,21 @@
     <div class="envelope-hint">Нажми на конверт, чтобы открыть</div>
   </div>
 
-  <div class="title" id="title">С Новым годом, любимая</div>
+  <div class="top-area">
+    <div class="title" id="title">С Новым годом, любимая</div>
+    <div class="wait-hint" id="waitHint">Дождись конца анимации...</div>
+  </div>
+
   <canvas id="c"></canvas>
 
-  <div class="wait-hint" id="waitHint">Дождись конца анимации...</div>
-
-  <div class="greeting" id="greeting">
-    С Новым годом, любимая. Честно, за этот год я ещё сильнее понял, как много ты для меня значишь. Понял, как ты мне дорога и важна, и что каждый день рядом с тобой для меня — отдельная краска, которая с каждым разом привносит всё больше цветов в мою жизнь. Рядом с тобой даже сложный день становится понятнее — в твоём голосе, взгляде и мелочах есть своя тихая магия. Магия, способная вмиг успокоить меня, приручить, как верного питомца. Хочу, чтобы в новом году у тебя было больше лёгкости, тишины внутри и сил на всё, что тебе дорого. Пусть мечты сбываются вовремя, а я всегда буду рядом и всегда буду любить тебя.
+  <div class="greeting-wrap" id="greetingWrap">
+    <div class="greeting" id="greeting">
+      С Новым годом, любимая. Честно, за этот год я ещё сильнее понял, как много ты для меня значишь. Понял, как ты мне дорога и важна, и что каждый день рядом с тобой для меня — отдельная краска, которая с каждым разом привносит всё больше цветов в мою жизнь. Рядом с тобой даже сложный день становится понятнее — в твоём голосе, взгляде и мелочах есть своя тихая магия. Магия, способная вмиг успокоить меня, приручить, как верного питомца. Хочу, чтобы в новом году у тебя было больше лёгкости, тишины внутри и сил на всё, что тебе дорого. Пусть мечты сбываются вовремя, а я всегда буду рядом и всегда буду любить тебя.
+    </div>
+    <div class="scroll-hint" id="scrollHint">
+      <span>Пролистни чуть ниже</span>
+      <span class="scroll-arrow">↓</span>
+    </div>
   </div>
 
   <div class="code-box" id="codeBox">
@@ -397,7 +440,9 @@
   <script>
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
+    const greetingWrapEl = document.getElementById('greetingWrap');
     const greetingEl = document.getElementById('greeting');
+    const scrollHintEl = document.getElementById('scrollHint');
     const waitHintEl = document.getElementById('waitHint');
     const envelopeOverlay = document.getElementById('envelopeOverlay');
     const envelopeEl = document.getElementById('envelope');
@@ -411,6 +456,19 @@
     let started = false;
     let startTime = null;
     let envelopeOpened = false;
+
+    function updateScrollHint() {
+      const hasMore = greetingEl.scrollHeight - greetingEl.clientHeight > 8;
+      const atBottom = greetingEl.scrollTop + greetingEl.clientHeight >= greetingEl.scrollHeight - 10;
+      if (hasMore && !atBottom) {
+        scrollHintEl.classList.add('show');
+      } else {
+        scrollHintEl.classList.remove('show');
+      }
+    }
+
+    greetingEl.addEventListener('scroll', updateScrollHint);
+    window.addEventListener('resize', updateScrollHint);
 
     function openEnvelope() {
       if (envelopeOpened) return;
@@ -509,16 +567,19 @@
 
       const t = ((now - startTime) / 1000) % 32;
 
-      if (t >= 0.4 && t < 10.2) {
+      if (t >= 0 && t < 10.5) {
         waitHintEl.classList.add('visible');
       } else {
         waitHintEl.classList.remove('visible');
       }
 
       if (t >= 12.0 && t < 30.0) {
-        greetingEl.classList.add('visible');
+        if (!greetingWrapEl.classList.contains('visible')) {
+          greetingWrapEl.classList.add('visible');
+          updateScrollHint();
+        }
       } else {
-        greetingEl.classList.remove('visible');
+        greetingWrapEl.classList.remove('visible');
       }
 
       const bloom = ease((t - 0.5) / 4.0);
