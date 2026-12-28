@@ -8,20 +8,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Marck+Script&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      background: radial-gradient(circle at 50% 42%, #2a0e47 0%, #11051f 62%, #06020d 100%);
+      background: radial-gradient(circle at 50% 42%, #2c0f48 0%, #120520 58%, #05010b 100%);
       color: #e8d5ff;
       font-family: "Cormorant Garamond", Georgia, serif;
       overflow: hidden;
       height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
     }
 
-    /* Конверт */
+    /* Бумажный конверт */
     .envelope-overlay {
       position: fixed;
       inset: 0;
@@ -30,8 +31,8 @@
       align-items: center;
       justify-content: center;
       z-index: 20;
-      background: radial-gradient(circle at center, rgba(35, 28, 22, 0.78) 0%, rgba(15, 12, 10, 0.94) 100%);
-      transition: opacity 0.9s ease, transform 0.9s ease;
+      background: radial-gradient(circle at center, rgba(35, 28, 22, 0.78) 0%, rgba(12, 9, 8, 0.94) 100%);
+      transition: opacity 0.95s ease, transform 0.95s ease;
       cursor: pointer;
     }
     .envelope-overlay.hide {
@@ -46,7 +47,7 @@
       font-size: 19px;
       letter-spacing: 0.6px;
       color: #e8dfd1;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
       animation: pulse 2s infinite ease-in-out;
       text-align: center;
       padding: 0 20px;
@@ -55,7 +56,6 @@
       0%, 100% { opacity: 0.5; }
       50% { opacity: 0.95; }
     }
-
     .envelope {
       position: relative;
       width: 260px;
@@ -86,7 +86,6 @@
       border-radius: 2px;
       border: 1px solid #e0d5c1;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       color: #463a2e;
@@ -179,29 +178,51 @@
     }
     .envelope.open .env-seal { opacity: 0; transform: translate(-50%, -50%) scale(0.75); }
 
-    /* Верхняя часть */
+    /* Верхняя часть с заголовком и курсором */
     .top-area {
-      margin-top: 26px;
+      margin-top: 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
       z-index: 4;
       padding: 0 16px;
+      min-height: 62px;
     }
     .title {
       font-family: "Marck Script", cursive;
       font-size: 30px;
       letter-spacing: 0.6px;
-      background: linear-gradient(180deg, #ffffff 0%, #e6c6ff 65%, #c78aff 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #ebd1ff 65%, #c78aff 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 12px rgba(180, 100, 255, 0.65));
+      filter: drop-shadow(0 0 12px rgba(185, 105, 255, 0.68));
       text-align: center;
       opacity: 0;
-      transition: opacity 1s ease;
+      transition: opacity 0.6s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
     }
     .title.show { opacity: 1; }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 24px;
+      margin-left: 3px;
+      background: #eedbff;
+      -webkit-text-fill-color: initial;
+      box-shadow: 0 0 8px rgba(205, 130, 255, 0.9);
+      animation: blink 0.9s steps(1) infinite;
+      vertical-align: middle;
+    }
+    .cursor.hidden { display: none; }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
     .wait-hint {
       font-family: "Cormorant Garamond", serif;
       font-style: italic;
@@ -227,24 +248,25 @@
       width: 100%;
       height: 100%;
       z-index: 1;
+      pointer-events: none;
     }
 
     /* Карточка с поздравлением */
     .greeting-wrap {
       position: fixed;
-      top: 45%;
+      top: 46%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.97);
       width: 89%;
       max-width: 470px;
-      max-height: 66vh;
+      max-height: 62vh;
       opacity: 0;
       pointer-events: none;
       transition: opacity 1.3s ease, transform 1.3s ease;
       z-index: 6;
       border-radius: 6px;
       overflow: hidden;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
     }
     .greeting-wrap.visible {
       opacity: 1;
@@ -253,8 +275,9 @@
     }
     .greeting {
       width: 100%;
-      max-height: 66vh;
+      max-height: 62vh;
       overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 26px 24px 38px;
       background-color: #f9f4ea;
       background-image:
@@ -305,31 +328,32 @@
       50% { transform: translateY(4px); }
     }
 
-    /* Прокручивающееся окно с кодом bloom.py как на видео */
+    /* Прокручивающееся окно кода bloom.py */
     .code-box {
       width: 93%;
       max-width: 430px;
-      margin-bottom: 16px;
-      background: rgba(18, 12, 26, 0.84);
+      margin-bottom: 14px;
+      background: rgba(18, 11, 28, 0.84);
       border: 1px solid rgba(190, 140, 255, 0.16);
       border-radius: 12px;
       padding: 10px 12px;
       font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
       font-size: 9.8px;
       line-height: 1.55;
-      color: #d4cce2;
+      color: #d8cfe6;
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       z-index: 4;
       box-shadow: 0 10px 36px rgba(0, 0, 0, 0.65);
       opacity: 0;
-      transition: opacity 1s ease;
+      transition: opacity 0.9s ease;
     }
     .code-box.show { opacity: 1; }
     .code-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
       padding-bottom: 5px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 10px;
@@ -357,21 +381,20 @@
       display: flex;
       padding: 0 4px;
       border-radius: 3px;
+      height: 15.2px;
+      align-items: center;
     }
-    .cl.active {
-      background: rgba(190, 110, 255, 0.16);
-    }
+    .cl.active { background: rgba(190, 110, 255, 0.17); }
     .ln {
       width: 22px;
       flex-shrink: 0;
-      color: rgba(160, 140, 190, 0.45);
+      color: rgba(160, 140, 190, 0.42);
       user-select: none;
     }
     .kw { color: #d896ff; }
     .fn { color: #82aaff; }
     .str { color: #f1fa8c; }
     .num { color: #f78c6c; }
-    .cm { color: #6e5c85; }
   </style>
 </head>
 <body>
@@ -389,7 +412,7 @@
   </div>
 
   <div class="top-area">
-    <div class="title" id="title">С Новым годом, любимая</div>
+    <div class="title" id="title"><span id="titleText"></span><span class="cursor" id="titleCursor"></span></div>
     <div class="wait-hint" id="waitHint">Дождись конца анимации...</div>
   </div>
 
@@ -428,33 +451,41 @@
     const envelopeOverlay = document.getElementById('envelopeOverlay');
     const envelopeEl = document.getElementById('envelope');
     const titleEl = document.getElementById('title');
+    const titleTextEl = document.getElementById('titleText');
+    const titleCursorEl = document.getElementById('titleCursor');
     const codeBoxEl = document.getElementById('codeBox');
     const codeLinesEl = document.getElementById('codeLines');
 
-    // Код для прокрутки в окне bloom.py
+    const FULL_TITLE = "С Новым годом, любимая";
+    const ROSE_WORD = "я люблю тебя ";
+
+    // Строки кода для окна bloom.py (как в оригинале)
     const CODE_TEXT = [
+      `WORD = <span class="str">"я люблю тебя "</span>`,
+      `LAYERS = [(<span class="num">3</span>, .<span class="num">24</span>), (<span class="num">4</span>, .<span class="num">35</span>), (<span class="num">5</span>, .<span class="num">47</span>), (<span class="num">5</span>, .<span class="num">60</span>), (<span class="num">6</span>, .<span class="num">73</span>), (<span class="num">7</span>, .<span class="num">87</span>), (<span class="num">8</span>, <span class="num">1.02</span>)]`,
+      ``,
       `<span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):`,
       `    k, length = LAYERS[layer]`,
       `    phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.67</span>`,
-      `    tilt = mix(<span class="num">0.06</span>, <span class="num">0.30</span> + layer * <span class="num">0.21</span>, ease(bloom))`,
-      `    a = tilt + curl(layer, bloom) * u * u`,
-      `    width = length * math.sin(math.pi * u) ** <span class="num">0.75</span>`,
+      `    tilt = mix(<span class="num">0.05</span>, <span class="num">0.24</span> + layer * <span class="num">0.15</span>, ease(bloom))`,
+      `    a = tilt + curl(layer, bloom) * u ** <span class="num">1.25</span>`,
+      `    width = length * profile(u) * arc_span(k)`,
       `    <span class="kw">return</span> rotate(phi, along(u * length, a), v * width)`,
       ``,
       `<span class="kw">def</span> <span class="fn">shade</span>(normal, light=(-<span class="num">0.45</span>, -<span class="num">0.70</span>, <span class="num">0.55</span>)):`,
       `    diffuse = max(<span class="num">0.0</span>, dot(normal, light))`,
-      `    rim = (<span class="num">1</span> - abs(normal.y)) ** <span class="num">2</span> * <span class="num">0.35</span>`,
-      `    <span class="kw">return</span> <span class="num">0.10</span> + <span class="num">0.78</span> * diffuse + rim`,
+      `    rim = (<span class="num">1</span> - abs(normal.z)) ** <span class="num">1.85</span> * <span class="num">0.48</span>`,
+      `    <span class="kw">return</span> <span class="num">0.12</span> + <span class="num">0.72</span> * diffuse + rim`,
       ``,
       `<span class="kw">def</span> <span class="fn">render</span>(screen, t):`,
-      `    bloom = ease((t - <span class="num">0.7</span>) / <span class="num">4.3</span>)`,
-      `    zbuf = [math.inf] * screen.cols * screen.rows`,
+      `    bloom = ease((t - <span class="num">0.35</span>) / <span class="num">4.4</span>)`,
+      `    zbuf = [-math.inf] * screen.cols * screen.rows`,
       `    <span class="kw">for</span> layer, (k, _) <span class="kw">in</span> enumerate(LAYERS):`,
       `        <span class="kw">for</span> i <span class="kw">in</span> range(k):`,
-      `            <span class="kw">for</span> u, v <span class="kw">in</span> grid(<span class="num">16</span>, <span class="num">13</span>):`,
+      `            <span class="kw">for</span> u, v <span class="kw">in</span> grid(nu, nv):`,
       `                p, n = petal(layer, i, u, v, bloom)`,
       `                x, y, depth = project(p, yaw=t * <span class="num">0.45</span>)`,
-      `                <span class="kw">if</span> depth &lt; zbuf[y][x]:`,
+      `                <span class="kw">if</span> depth &gt; zbuf[y][x]:`,
       `                    zbuf[y][x] = depth`,
       `                    ch = WORD[(x + y * <span class="num">3</span>) % len(WORD)]`,
       `                    screen.put(x, y, ch, purple(shade(n)))`,
@@ -462,32 +493,174 @@
       ``,
       `<span class="kw">def</span> <span class="fn">dissolve</span>(screen, t):`,
       `    <span class="kw">for</span> p <span class="kw">in</span> screen.particles():`,
-      `        p.vx += <span class="num">60</span> * dt`,
-      `        p.x += p.vx * dt`,
-      `        p.y += math.sin(t * <span class="num">3</span> + p.phase) * <span class="num">18</span> * dt`,
-      `        p.fade(<span class="num">1.7</span>)`,
+      `        <span class="kw">if</span> t - p.delay &gt; <span class="num">0</span>:`,
+      `            p.vx += p.ax * dt`,
+      `            p.x += p.vx * dt`,
+      `            p.y += math.sin(t * <span class="num">3</span> + p.phase) * <span class="num">20</span> * dt`,
+      `            p.fade(<span class="num">1.5</span>)`,
       ``,
       `<span class="kw">def</span> <span class="fn">main</span>():`,
       `    screen = Screen(title=<span class="str">"С Новым годом, любимая"</span>)`,
       `    <span class="kw">while</span> screen.open:`,
-      `        t = screen.time % <span class="num">32</span>`,
+      `        t = screen.time % <span class="num">34</span>`,
       `        render(screen, t) <span class="kw">if</span> t &lt; <span class="num">10.6</span> <span class="kw">else</span> dissolve(screen)`,
-      `        screen.flip(fps=<span class="num">60</span>)`
+      `        screen.flip(fps=<span class="num">60</span>)`,
+      ``,
+      `<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:`,
+      `    main()`
     ];
-
     codeLinesEl.innerHTML = CODE_TEXT.map((line, i) =>
-      `<div class="cl" data-i="${i}"><span class="ln">${i + 1}</span><span>${line}</span></div>`
+      `<div class="cl"><span class="ln">${i + 1}</span><span>${line}</span></div>`
     ).join('');
     const lineEls = Array.from(codeLinesEl.querySelectorAll('.cl'));
     const LINE_H = 15.2;
 
-    let W, H, cols, rows;
-    const cell = 6; // Высокая плотность символов, как в видео
-    const WORD = "ЯЛЮБЛЮТЕБЯ*+~#";
+    // Параметры 7 слоёв лепестков (настоящий чашевидный бутон)
+    const LAYERS = [
+      { k: 3, len: 0.24, r0: 0.015, tilt0: 0.05, tilt1: 0.24, curl0: 0.12, curl1: 0.34, widthK: 0.94, z0: 0.06,  phase: 0.00, nu: 16, nv: 14 },
+      { k: 4, len: 0.35, r0: 0.032, tilt0: 0.09, tilt1: 0.36, curl0: 0.16, curl1: 0.48, widthK: 0.96, z0: 0.04,  phase: 0.78, nu: 20, nv: 17 },
+      { k: 5, len: 0.47, r0: 0.050, tilt0: 0.14, tilt1: 0.50, curl0: 0.20, curl1: 0.62, widthK: 0.96, z0: 0.02,  phase: 0.40, nu: 24, nv: 20 },
+      { k: 5, len: 0.60, r0: 0.070, tilt0: 0.19, tilt1: 0.64, curl0: 0.24, curl1: 0.74, widthK: 0.95, z0: 0.00,  phase: 1.05, nu: 28, nv: 22 },
+      { k: 6, len: 0.73, r0: 0.090, tilt0: 0.24, tilt1: 0.80, curl0: 0.28, curl1: 0.86, widthK: 0.93, z0: -0.02, phase: 0.52, nu: 32, nv: 25 },
+      { k: 7, len: 0.87, r0: 0.112, tilt0: 0.30, tilt1: 0.96, curl0: 0.32, curl1: 0.96, widthK: 0.91, z0: -0.04, phase: 0.88, nu: 36, nv: 28 },
+      { k: 8, len: 1.02, r0: 0.135, tilt0: 0.36, tilt1: 1.12, curl0: 0.36, curl1: 1.06, widthK: 0.89, z0: -0.06, phase: 0.33, nu: 40, nv: 31 }
+    ];
 
-    let started = false;
-    let startTime = null;
-    let envelopeOpened = false;
+    // Тычинки (золотистая сердцевина, как в видео)
+    const STAMENS = [];
+    for (let i = 0; i < 26; i++) {
+      const a = i * 2.3999632; // золотой угол
+      const r = 0.007 + Math.sqrt(i / 26) * 0.056;
+      STAMENS.push({
+        x: r * Math.cos(a),
+        y: r * Math.sin(a),
+        z: 0.18 + Math.random() * 0.065,
+        bright: 0.65 + Math.random() * 0.35,
+        ch: i % 3 === 0 ? '*' : (i % 2 === 0 ? '·' : 'o')
+      });
+    }
+
+    // Фиолетовая палитра с глубоким бархатом и перламутровыми кромками
+    const PALETTE = [
+      [26,  5,  44],   // 0.00: глубочайшая тень между лепестками
+      [82,  16, 128],  // 0.24: тёмный королевский фиолетовый
+      [148, 42, 204],  // 0.50: насыщенный аметист
+      [204, 102, 240], // 0.74: светлая орхидея
+      [238, 186, 255], // 0.90: светлый сиренево-лавандовый край
+      [255, 242, 255]  // 1.00: жемчужный блик на кромке
+    ];
+    const STOPS = [0.00, 0.24, 0.50, 0.74, 0.90, 1.00];
+
+    function samplePurple(s, out) {
+      if (s <= 0) { out[0] = 26; out[1] = 5; out[2] = 44; return; }
+      if (s >= 1) { out[0] = 255; out[1] = 242; out[2] = 255; return; }
+      for (let i = 0; i < STOPS.length - 1; i++) {
+        if (s <= STOPS[i + 1]) {
+          const f = (s - STOPS[i]) / (STOPS[i + 1] - STOPS[i]);
+          const c0 = PALETTE[i], c1 = PALETTE[i + 1];
+          out[0] = Math.round(c0[0] + (c1[0] - c0[0]) * f);
+          out[1] = Math.round(c0[1] + (c1[1] - c0[1]) * f);
+          out[2] = Math.round(c0[2] + (c1[2] - c0[2]) * f);
+          return;
+        }
+      }
+    }
+
+    // Размеры и буферы ASCII-сетки (только под квадрат розы — супербыстро!)
+    const GCOLS = 86;
+    const GROWS = 82;
+    const GTOTAL = GCOLS * GROWS;
+    const zbuf = new Float32Array(GTOTAL);
+    const rBuf = new Uint8Array(GTOTAL);
+    const gBuf = new Uint8Array(GTOTAL);
+    const bBuf = new Uint8Array(GTOTAL);
+    const sBuf = new Float32Array(GTOTAL);
+    const chBuf = new Array(GTOTAL);
+    const tmpRGB = [0, 0, 0];
+
+    // Предвыделенные массивы под сетку одного лепестка (0 лишних аллокаций в кадре)
+    const MAX_P = 42 * 34;
+    const pxArr = new Float32Array(MAX_P);
+    const pyArr = new Float32Array(MAX_P);
+    const pzArr = new Float32Array(MAX_P);
+    const spineR = new Float32Array(42);
+    const spineZ = new Float32Array(42);
+
+    // Оффскрин-канвасы для чёткого текста и быстрого многослойного свечения (работает везде)
+    const roseCanvas = document.createElement('canvas');
+    const roseCtx = roseCanvas.getContext('2d');
+    const glowSmall = document.createElement('canvas');
+    const glowSmallCtx = glowSmall.getContext('2d');
+    const glowTiny = document.createElement('canvas');
+    const glowTinyCtx = glowTiny.getContext('2d');
+
+    let W = 0, H = 0, dpr = 1;
+    let roseBoxW = 340, roseBoxH = 324;
+    let roseX0 = 0, roseY0 = 0;
+    let cell = 4;
+
+    // Фоновые боке-блики и снег
+    const snowflakes = [];
+    const bokeh = [];
+
+    function initAmbient() {
+      snowflakes.length = 0;
+      for (let i = 0; i < 65; i++) {
+        snowflakes.push({
+          x: Math.random() * W, y: Math.random() * H,
+          r: Math.random() * 1.8 + 0.55,
+          speedY: Math.random() * 0.72 + 0.25,
+          drift: Math.random() * 0.45 - 0.225,
+          alpha: Math.random() * 0.42 + 0.14,
+          wobble: Math.random() * Math.PI * 2
+        });
+      }
+      bokeh.length = 0;
+      for (let i = 0; i < 12; i++) {
+        bokeh.push({
+          x: Math.random() * W, y: Math.random() * H,
+          r: Math.random() * 20 + 9,
+          speedY: Math.random() * 0.22 + 0.08,
+          alpha: Math.random() * 0.14 + 0.05
+        });
+      }
+    }
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Крупный квадрат розы ровно между заголовком и bloom.py
+      const maxBox = Math.max(240, Math.min(540, Math.min(W * 0.96, H - 236)));
+      roseBoxW = maxBox;
+      roseBoxH = maxBox * (GROWS / GCOLS);
+      cell = roseBoxW / GCOLS;
+      roseX0 = (W - roseBoxW) / 2;
+      roseY0 = (H - roseBoxH) * 0.435;
+
+      roseCanvas.width = Math.max(1, Math.floor(roseBoxW * dpr));
+      roseCanvas.height = Math.max(1, Math.floor(roseBoxH * dpr));
+      roseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      roseCtx.textAlign = 'center';
+      roseCtx.textBaseline = 'middle';
+      roseCtx.font = `600 ${(cell * 1.24).toFixed(2)}px "JetBrains Mono", Consolas, monospace`;
+
+      glowSmall.width = Math.max(1, Math.floor(roseBoxW / 3.8));
+      glowSmall.height = Math.max(1, Math.floor(roseBoxH / 3.8));
+      glowTiny.width = Math.max(1, Math.floor(roseBoxW / 8.5));
+      glowTiny.height = Math.max(1, Math.floor(roseBoxH / 8.5));
+
+      initAmbient();
+      updateScrollHint();
+    }
+    window.addEventListener('resize', resize);
 
     function updateScrollHint() {
       const hasMore = greetingEl.scrollHeight - greetingEl.clientHeight > 8;
@@ -495,7 +668,16 @@
       scrollHintEl.classList.toggle('show', hasMore && !atBottom);
     }
     greetingEl.addEventListener('scroll', updateScrollHint);
-    window.addEventListener('resize', updateScrollHint);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(updateScrollHint);
+    }
+
+    resize();
+
+    // Открытие конверта только по нажатию
+    let started = false;
+    let startTime = null;
+    let envelopeOpened = false;
 
     function openEnvelope() {
       if (envelopeOpened) return;
@@ -511,99 +693,350 @@
     }
     envelopeOverlay.addEventListener('click', openEnvelope);
 
-    // Снег и мягкие боке-блики на фоне
-    const snowflakes = [];
-    const bokeh = [];
-
-    function initAmbient() {
-      snowflakes.length = 0;
-      for (let i = 0; i < 65; i++) {
-        snowflakes.push({
-          x: Math.random() * W, y: Math.random() * H,
-          r: Math.random() * 1.9 + 0.6,
-          speedY: Math.random() * 0.8 + 0.3,
-          drift: Math.random() * 0.5 - 0.25,
-          alpha: Math.random() * 0.45 + 0.15,
-          wobble: Math.random() * Math.PI * 2
-        });
-      }
-      bokeh.length = 0;
-      for (let i = 0; i < 10; i++) {
-        bokeh.push({
-          x: Math.random() * W, y: Math.random() * H,
-          r: Math.random() * 18 + 10,
-          speedY: Math.random() * 0.25 + 0.1,
-          phase: Math.random() * Math.PI * 2,
-          alpha: Math.random() * 0.12 + 0.05
-        });
-      }
+    function ease(x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      return x * x * (3 - 2 * x);
     }
-
-    function resize() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      cols = Math.floor(W / cell);
-      rows = Math.floor(H / cell);
-      initAmbient();
+    function easeOutCubic(x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      return 1 - Math.pow(1 - x, 3);
     }
-    window.addEventListener('resize', resize);
-    resize();
 
     function drawAmbient(now) {
-      ctx.save();
-      ctx.shadowBlur = 0;
-      // Боке-блики
-      for (const b of bokeh) {
+      // Мягкие боке-блики
+      for (let i = 0; i < bokeh.length; i++) {
+        const b = bokeh[i];
         b.y -= b.speedY;
         if (b.y < -30) { b.y = H + 30; b.x = Math.random() * W; }
         const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-        g.addColorStop(0, `rgba(210, 120, 255, ${b.alpha})`);
-        g.addColorStop(1, 'rgba(210, 120, 255, 0)');
+        g.addColorStop(0, `rgba(215, 130, 255, ${b.alpha})`);
+        g.addColorStop(1, 'rgba(215, 130, 255, 0)');
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Снег
-      for (const f of snowflakes) {
+      // Деликатный снег
+      for (let i = 0; i < snowflakes.length; i++) {
+        const f = snowflakes[i];
         f.y += f.speedY;
-        f.x += f.drift + Math.sin(now * 0.001 + f.wobble) * 0.25;
+        f.x += f.drift + Math.sin(now * 0.001 + f.wobble) * 0.22;
         if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
         if (f.x > W + 5) f.x = -5;
         if (f.x < -5) f.x = W + 5;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(240, 230, 255, ${f.alpha})`;
+        ctx.fillStyle = `rgba(242, 232, 255, ${f.alpha})`;
         ctx.fill();
       }
+    }
+
+    // Расчёт и отрисовка одной 3D-розы в буфер
+    function buildRoseFrame(t) {
+      zbuf.fill(-1e9);
+
+      const bloom = ease((t - 0.35) / 4.4);
+      const popScale = 0.14 + 0.86 * easeOutCubic((t - 0.10) / 1.55);
+      const yaw = t * 0.45;
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+
+      // Лёгкий наклон камеры: от бутона к роскошному виду сверху-сбоку
+      const pitch = 0.62 - 0.20 * bloom;
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+      // Направление света (-0.45, -0.70, 0.55) прямо из bloom.py
+      const lLen = Math.hypot(-0.45, -0.70, 0.55);
+      const lx = -0.45 / lLen, ly = -0.70 / lLen, lz = 0.55 / lLen;
+
+      const modelScale = (roseBoxW * 0.415) * popScale;
+      const halfSpan = 1.44;
+      const invScaleToGrid = (GCOLS * 0.5) / halfSpan;
+      const cxGrid = GCOLS * 0.5;
+      const cyGrid = GROWS * 0.53;
+
+      // 7 слоёв лепестков
+      for (let l = 0; l < LAYERS.length; l++) {
+        const L = LAYERS[l];
+        const { k, len, r0, z0, widthK, phase, nu, nv } = L;
+        const tilt = L.tilt0 + (L.tilt1 - L.tilt0) * bloom;
+        const curl = L.curl0 + (L.curl1 - L.curl0) * bloom;
+        const halfArcMax = (Math.PI / k) * 1.33 * widthK;
+        const ds = len / (nu - 1);
+
+        // Интеграл кривой стебля лепестка
+        spineR[0] = r0;
+        spineZ[0] = z0;
+        for (let iu = 1; iu < nu; iu++) {
+          const uMid = (iu - 0.5) / (nu - 1);
+          const ang = tilt + curl * Math.pow(uMid, 1.28);
+          spineR[iu] = spineR[iu - 1] + Math.sin(ang) * ds;
+          spineZ[iu] = spineZ[iu - 1] + Math.cos(ang) * ds;
+        }
+
+        for (let i = 0; i < k; i++) {
+          const phiBase = (2 * Math.PI * i) / k + phase;
+
+          // Шаг 1: вычисляем все 3D-точки лепестка
+          for (let iu = 0; iu < nu; iu++) {
+            const u = iu / (nu - 1);
+            const rawW = 1.94 * Math.pow(u + 0.0001, 0.58) * Math.pow(Math.max(0, 1 - u), 0.36);
+            const wProf = rawW > 1 ? 1 : rawW;
+            const sBase = spineR[iu];
+            const zBase = spineZ[iu];
+            const lip = u > 0.52 ? Math.pow((u - 0.52) / 0.48, 1.75) : 0;
+            const sinPiU = Math.sin(u * Math.PI);
+            const rowOff = iu * nv;
+
+            for (let iv = 0; iv < nv; iv++) {
+              const v = (iv / (nv - 1)) * 2 - 1;
+              const vv = v * v;
+
+              const phiLocal = phiBase + v * halfArcMax * wProf;
+              const spiralShift = v * 0.032 * len * (0.28 + 0.72 * u);
+              const wave = Math.sin(v * Math.PI * 1.6 + i * 1.9 + l * 0.8) * 0.018 * len * u;
+              const rCup = -0.026 * len * vv * sinPiU;
+              const rLip = lip * (0.095 - 0.052 * vv) * len * (0.3 + 0.7 * bloom);
+              const zLip = -lip * (0.050 - 0.028 * vv) * len * (0.3 + 0.7 * bloom);
+
+              const rF = Math.max(0.01, sBase + spiralShift + rCup + rLip + wave);
+              const zF = zBase + zLip + wave * 0.35;
+
+              const idx = rowOff + iv;
+              pxArr[idx] = rF * Math.cos(phiLocal);
+              pyArr[idx] = rF * Math.sin(phiLocal);
+              pzArr[idx] = zF;
+            }
+          }
+
+          // Шаг 2: точные нормали (du × dv), проекция и запись в Z-буфер
+          for (let iu = 0; iu < nu; iu++) {
+            const u = iu / (nu - 1);
+            const iu0 = iu > 0 ? iu - 1 : 0;
+            const iu1 = iu < nu - 1 ? iu + 1 : nu - 1;
+            const ao = 0.14 + 0.86 * Math.pow(u, 0.68);
+            const outerRim = Math.pow(u, 4.1) * 0.48;
+            const rowOff = iu * nv;
+
+            for (let iv = 0; iv < nv; iv++) {
+              const v = (iv / (nv - 1)) * 2 - 1;
+              const iv0 = iv > 0 ? iv - 1 : 0;
+              const iv1 = iv < nv - 1 ? iv + 1 : nv - 1;
+              const pIdx = rowOff + iv;
+
+              const fx = pxArr[pIdx];
+              const fy = pyArr[pIdx];
+              const fz = pzArr[pIdx] - 0.09;
+
+              // Поворот по yaw и наклону камеры pitch
+              const rx = fx * cosY - fy * sinY;
+              const ry = fx * sinY + fy * cosY;
+              const sy = ry * cosP - fz * sinP;
+              const camZ = ry * sinP + fz * cosP;
+
+              const persp = 3.6 / (3.6 - camZ * 0.72);
+              const sxG = Math.floor(cxGrid + rx * persp * popScale * invScaleToGrid * 1.12);
+              const syG = Math.floor(cyGrid + sy * persp * popScale * invScaleToGrid * 1.12);
+
+              if (sxG < 0 || sxG >= GCOLS || syG < 0 || syG >= GROWS) continue;
+              const gIdx = syG * GCOLS + sxG;
+              if (camZ <= zbuf[gIdx]) continue;
+              zbuf[gIdx] = camZ;
+
+              // Касательные векторы
+              const a0 = iu0 * nv + iv, a1 = iu1 * nv + iv;
+              const b0 = rowOff + iv0,  b1 = rowOff + iv1;
+              const dux = pxArr[a1] - pxArr[a0], duy = pyArr[a1] - pyArr[a0], duz = pzArr[a1] - pzArr[a0];
+              const dvx = pxArr[b1] - pxArr[b0], dvy = pyArr[b1] - pyArr[b0], dvz = pzArr[b1] - pzArr[b0];
+
+              // Нормаль (du × dv)
+              let nx = duy * dvz - duz * dvy;
+              let ny = duz * dvx - dux * dvz;
+              let nz = dux * dvy - duy * dvx;
+
+              // Поворачиваем нормаль в экранное пространство
+              const rnx = nx * cosY - ny * sinY;
+              const rny = nx * sinY + ny * cosY;
+              let vnx = rnx;
+              let vny = rny * cosP - nz * sinP;
+              let vnz = rny * sinP + nz * cosP;
+              const nLen = Math.hypot(vnx, vny, vnz) || 1;
+              vnx /= nLen; vny /= nLen; vnz /= nLen;
+              if (vnz < 0) { vnx = -vnx; vny = -vny; vnz = -vnz; }
+
+              // Освещение как в bloom.py + контровой бархатный свет + сияющая кромка
+              const dotNL = vnx * lx + vny * ly + vnz * lz;
+              const diffuse = dotNL > 0 ? dotNL : 0;
+              const rim = Math.pow(1 - Math.abs(vnz), 1.85) * 0.48;
+              const sideLip = Math.pow(Math.abs(v), 3.2) * 0.16 * u;
+              let bright = (0.11 + 0.72 * diffuse + rim) * ao + outerRim + sideLip;
+              if (bright > 1) bright = 1;
+
+              samplePurple(bright, tmpRGB);
+              rBuf[gIdx] = tmpRGB[0];
+              gBuf[gIdx] = tmpRGB[1];
+              bBuf[gIdx] = tmpRGB[2];
+              sBuf[gIdx] = bright;
+
+              const rawCh = ROSE_WORD[(sxG + syG * 3) % ROSE_WORD.length];
+              chBuf[gIdx] = rawCh === ' ' ? '·' : rawCh;
+            }
+          }
+        }
+      }
+
+      // Золотистые тычинки в сердцевине (проглядывают при раскрытии)
+      if (bloom > 0.35) {
+        const sAlpha = ease((bloom - 0.35) / 0.45);
+        for (let i = 0; i < STAMENS.length; i++) {
+          const st = STAMENS[i];
+          const rx = st.x * cosY - st.y * sinY;
+          const ry = st.x * sinY + st.y * cosY;
+          const fz = st.z - 0.09;
+          const sy = ry * cosP - fz * sinP;
+          const camZ = ry * sinP + fz * cosP + 0.015;
+          const persp = 3.6 / (3.6 - camZ * 0.72);
+          const sxG = Math.floor(cxGrid + rx * persp * popScale * invScaleToGrid * 1.12);
+          const syG = Math.floor(cyGrid + sy * persp * popScale * invScaleToGrid * 1.12);
+          if (sxG >= 0 && sxG < GCOLS && syG >= 0 && syG < GROWS) {
+            const gIdx = syG * GCOLS + sxG;
+            if (camZ > zbuf[gIdx] - 0.08) {
+              zbuf[gIdx] = camZ;
+              rBuf[gIdx] = Math.round(230 + 25 * st.bright * sAlpha);
+              gBuf[gIdx] = Math.round(180 + 50 * st.bright * sAlpha);
+              bBuf[gIdx] = Math.round(65 + 45 * st.bright * sAlpha);
+              sBuf[gIdx] = 0.95;
+              chBuf[gIdx] = st.ch;
+            }
+          }
+        }
+      }
+
+      // Рисуем символы чётко в roseCanvas
+      roseCtx.clearRect(0, 0, roseBoxW, roseBoxH);
+      const fadeIn = ease(t / 0.65);
+      roseCtx.globalAlpha = fadeIn;
+      const halfC = cell * 0.5;
+      for (let sy = 0; sy < GROWS; sy++) {
+        const yPx = sy * cell + halfC;
+        const rowOff = sy * GCOLS;
+        for (let sx = 0; sx < GCOLS; sx++) {
+          const gIdx = rowOff + sx;
+          if (zbuf[gIdx] > -1e8) {
+            roseCtx.fillStyle = `rgb(${rBuf[gIdx]},${gBuf[gIdx]},${bBuf[gIdx]})`;
+            roseCtx.fillText(chBuf[gIdx], sx * cell + halfC, yPx);
+          }
+        }
+      }
+      roseCtx.globalAlpha = 1;
+    }
+
+    // Распад справа налево с сохранением левой половины (как на 10.6–11.5с видео)
+    let particles = [];
+    let dissolvedSnapshot = false;
+
+    function snapshotParticles() {
+      particles = [];
+      let minX = roseBoxW, maxX = 0;
+      const halfC = cell * 0.5;
+      for (let sy = 0; sy < GROWS; sy++) {
+        const yPx = sy * cell + halfC;
+        const rowOff = sy * GCOLS;
+        for (let sx = 0; sx < GCOLS; sx++) {
+          const gIdx = rowOff + sx;
+          if (zbuf[gIdx] > -1e8) {
+            const xPx = sx * cell + halfC;
+            if (xPx < minX) minX = xPx;
+            if (xPx > maxX) maxX = xPx;
+            particles.push({
+              x: xPx, y: yPx,
+              r: rBuf[gIdx], g: gBuf[gIdx], b: bBuf[gIdx],
+              ch: chBuf[gIdx],
+              isGlyph: ((sx + sy) & 1) === 0,
+              vx: 26 + Math.random() * 58,
+              ax: 68 + Math.random() * 88,
+              vy: (Math.random() - 0.56) * 26,
+              phase: Math.random() * Math.PI * 2,
+              life: 0.95 + Math.random() * 0.75,
+              delay: 0
+            });
+          }
+        }
+      }
+      const span = Math.max(1, maxX - minX);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const normFromRight = (maxX - p.x) / span; // 0 справа, 1 слева
+        p.delay = Math.pow(normFromRight, 0.9) * 0.80 + Math.random() * 0.22;
+      }
+      dissolvedSnapshot = true;
+    }
+
+    function drawDissolveFrame(t) {
+      const dtSinceStart = t - 10.6;
+      roseCtx.clearRect(0, 0, roseBoxW, roseBoxH);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const localT = dtSinceStart - p.delay;
+
+        if (localT <= 0) {
+          // Эта часть розы ещё не рассыпалась — держим чётко на месте
+          roseCtx.globalAlpha = 1;
+          roseCtx.fillStyle = `rgb(${p.r},${p.g},${p.b})`;
+          roseCtx.fillText(p.ch, p.x, p.y);
+        } else if (localT < p.life) {
+          const progress = localT / p.life;
+          const curX = p.x + p.vx * localT + 0.5 * p.ax * localT * localT;
+          const curY = p.y + p.vy * localT + Math.sin(localT * 4.2 + p.phase) * 14 * (0.4 + progress);
+          const alpha = Math.pow(1 - progress, 1.35);
+
+          // Лёгкая вспышка при отрыве частицы
+          const boost = localT < 0.14 ? 48 * (1 - localT / 0.14) : 0;
+          const rr = Math.min(255, p.r + boost);
+          const gg = Math.min(255, p.g + boost);
+          const bb = Math.min(255, p.b + boost);
+          roseCtx.globalAlpha = alpha;
+          roseCtx.fillStyle = `rgb(${Math.round(rr)},${Math.round(gg)},${Math.round(bb)})`;
+
+          if (p.isGlyph && progress < 0.55) {
+            roseCtx.fillText(p.ch, curX, curY);
+          } else {
+            const sz = Math.max(1.2, cell * 0.58 * (1 - progress * 0.45));
+            roseCtx.fillRect(curX - sz * 0.5, curY - sz * 0.5, sz, sz);
+          }
+        }
+      }
+      roseCtx.globalAlpha = 1;
+    }
+
+    // Многослойный аддитивный bloom/glow на основной canvas
+    function blitRoseWithGlow(glowStrength) {
+      glowSmallCtx.clearRect(0, 0, glowSmall.width, glowSmall.height);
+      glowSmallCtx.drawImage(roseCanvas, 0, 0, glowSmall.width, glowSmall.height);
+
+      glowTinyCtx.clearRect(0, 0, glowTiny.width, glowTiny.height);
+      glowTinyCtx.drawImage(glowSmall, 0, 0, glowTiny.width, glowTiny.height);
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.globalCompositeOperation = 'lighter';
+
+      ctx.globalAlpha = 0.72 * glowStrength;
+      ctx.drawImage(glowTiny, roseX0, roseY0, roseBoxW, roseBoxH);
+
+      ctx.globalAlpha = 0.48 * glowStrength;
+      ctx.drawImage(glowSmall, roseX0, roseY0, roseBoxW, roseBoxH);
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.drawImage(roseCanvas, roseX0, roseY0, roseBoxW, roseBoxH);
       ctx.restore();
     }
 
-    // 7 плотных слоёв лепестков, как в видео
-    const LAYERS = [
-      { k: 4, len: 0.30, curl: 0.25 },
-      { k: 5, len: 0.44, curl: 0.35 },
-      { k: 6, len: 0.58, curl: 0.45 },
-      { k: 7, len: 0.74, curl: 0.55 },
-      { k: 8, len: 0.90, curl: 0.68 },
-      { k: 9, len: 1.08, curl: 0.80 },
-      { k: 11, len: 1.26, curl: 0.92 }
-    ];
-
-    function ease(x) {
-      x = Math.max(0, Math.min(1, x));
-      return x * x * (3 - 2 * x);
-    }
-
-    function shade(nx, ny, nz) {
-      const lx = -0.45, ly = -0.70, lz = 0.55;
-      const diff = Math.max(0, nx * lx + ny * ly + nz * lz);
-      const rim = Math.pow(1 - Math.abs(nz), 2.1) * 0.52;
-      return Math.min(1, 0.12 + 0.78 * diff + rim);
-    }
-
-    let particles = [];
     let lastActiveLine = -1;
+    let lastTitleLen = -1;
 
     function draw(now) {
       ctx.clearRect(0, 0, W, H);
@@ -615,167 +1048,56 @@
       }
 
       const elapsed = (now - startTime) / 1000;
-      const t = elapsed % 32;
+      const t = elapsed % 34.0;
 
-      // Плавная прокрутка кода bloom.py
-      const scrollProgress = Math.min(1, (t % 15) / 14.2);
-      const maxScroll = Math.max(0, (CODE_TEXT.length - 6) * LINE_H);
-      codeLinesEl.style.transform = `translateY(${-scrollProgress * maxScroll}px)`;
-      const activeIdx = Math.min(CODE_TEXT.length - 1, Math.floor(scrollProgress * CODE_TEXT.length));
+      // Эффект печатной машинки для заголовка
+      const targetLen = Math.min(FULL_TITLE.length, Math.floor(Math.max(0, t - 0.12) * 20));
+      if (targetLen !== lastTitleLen) {
+        titleTextEl.textContent = FULL_TITLE.slice(0, targetLen);
+        lastTitleLen = targetLen;
+      }
+      titleCursorEl.classList.toggle('hidden', t >= 12.6 && t < 32.0);
+
+      // Прокрутка кода bloom.py
+      const codeProgress = t < 12.6 ? Math.min(1, t / 12.2) : (t < 32.0 ? 1 : 0);
+      const maxScroll = Math.max(0, (CODE_TEXT.length - 7) * LINE_H);
+      codeLinesEl.style.transform = `translateY(${-codeProgress * maxScroll}px)`;
+      const activeIdx = Math.min(CODE_TEXT.length - 1, Math.floor(codeProgress * (CODE_TEXT.length - 1)));
       if (activeIdx !== lastActiveLine) {
-        if (lastActiveLine >= 0 && lineEls[lastActiveLine]) lineEls[lastActiveLine].classList.remove('active');
-        if (lineEls[activeIdx]) lineEls[activeIdx].classList.add('active');
+        if (lastActiveLine >= 0) lineEls[lastActiveLine].classList.remove('active');
+        lineEls[activeIdx].classList.add('active');
         lastActiveLine = activeIdx;
       }
 
-      // Подсказка сверху под заголовком
-      if (t >= 0 && t < 10.6) {
-        waitHintEl.classList.add('visible');
-      } else {
-        waitHintEl.classList.remove('visible');
-      }
+      // Подсказка сверху под заголовком, над розой
+      waitHintEl.classList.toggle('visible', t < 10.6);
 
-      // Поздравление
-      if (t >= 12.2 && t < 30.0) {
+      // Поздравление после распада розы (~19.4 сек)
+      if (t >= 12.6 && t < 32.0) {
         if (!greetingWrapEl.classList.contains('visible')) {
           greetingWrapEl.classList.add('visible');
-          updateScrollHint();
+          setTimeout(updateScrollHint, 80);
         }
       } else {
         greetingWrapEl.classList.remove('visible');
       }
 
-      const bloom = ease((t - 0.5) / 4.2);
-      const yaw = t * 0.38;
-      const scale = Math.min(W * 0.38, H * 0.27);
-      const cx = W / 2;
-      const cy = H * 0.43;
-
-      ctx.font = `bold ${cell + 1}px "JetBrains Mono", monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
+      // Фазы анимации розы
       if (t < 10.6) {
-        particles = [];
-        const total = cols * rows;
-        const zbuf = new Float32Array(total).fill(Infinity);
-        const charBuf = new Array(total);
-        const colorBuf = new Array(total);
-        const brightBuf = new Float32Array(total);
-
-        for (let l = 0; l < LAYERS.length; l++) {
-          const { k, len, curl } = LAYERS[l];
-          for (let i = 0; i < k; i++) {
-            const phi = (2 * Math.PI * i) / k + l * 0.67 + yaw;
-            const cosP = Math.cos(phi), sinP = Math.sin(phi);
-            const tilt = (0.08 + 0.24 * l) * (0.28 + 0.72 * bloom);
-
-            for (let u = 0; u <= 1; u += 0.036) {
-              const widthFactor = Math.pow(Math.sin(Math.PI * u), 0.72);
-              const rBase = len * u * (0.35 + 0.65 * bloom);
-              const a = tilt + curl * bloom * u * u;
-              const cosA = Math.cos(a), sinA = Math.sin(a);
-
-              for (let v = -0.5; v <= 0.5; v += 0.048) {
-                const wave = Math.sin(v * Math.PI * 2.5 + u * 3) * 0.04 * u;
-                const w = len * 0.68 * widthFactor * v;
-                const r = rBase + wave;
-
-                // 3D позиция точки лепестка
-                const lx = r;
-                const ly = w;
-                const lz = -Math.sin(a) * r * 0.42 + (v * v) * 0.35 * len * u;
-
-                const px = lx * cosP - ly * sinP;
-                const py = lx * sinP + ly * cosP;
-                const pz = lz * cosA - u * 0.18 * sinA;
-
-                // Лёгкий наклон к камере (как в видео)
-                const ry = py * 0.78 - pz * 0.26;
-                const rz = py * 0.26 + pz * 0.78;
-
-                const sx = Math.floor((cx + px * scale) / cell);
-                const sy = Math.floor((cy + ry * scale) / cell);
-
-                if (sx >= 0 && sx < cols && sy >= 0 && sy < rows) {
-                  const idx = sy * cols + sx;
-                  if (rz < zbuf[idx]) {
-                    zbuf[idx] = rz;
-
-                    // Нормаль для объёмной светотени и яркого края (rim)
-                    const nx = cosP * cosA;
-                    const ny = sinP * cosA;
-                    const nz = sinA + (1 - widthFactor) * 0.45;
-                    const lenN = Math.hypot(nx, ny, nz) || 1;
-                    const s = shade(nx / lenN, ny / lenN, nz / lenN);
-
-                    // Золотистая серединка как в видео
-                    const isCenter = (l === 0 && u < 0.24);
-                    const edgeGlow = Math.abs(v) > 0.38 || u > 0.88 ? 0.16 : 0;
-                    const finalS = Math.min(1, s + edgeGlow);
-
-                    charBuf[idx] = WORD[(sx + sy * 3 + l) % WORD.length];
-                    brightBuf[idx] = finalS;
-
-                    if (isCenter) {
-                      colorBuf[idx] = `rgb(${Math.floor(215 + 40 * finalS)},${Math.floor(175 + 55 * finalS)},${Math.floor(70 + 60 * finalS)})`;
-                    } else {
-                      // Глубокий бархатный фиолетовый -> неоново-лавандовый край
-                      const red = Math.floor(85 + 160 * finalS);
-                      const grn = Math.floor(16 + 115 * finalS * finalS);
-                      const blu = Math.floor(135 + 120 * finalS);
-                      colorBuf[idx] = `rgb(${red},${grn},${blu})`;
-                    }
-                  }
-                }
-              }
-            }
-          }
+        if (dissolvedSnapshot) {
+          dissolvedSnapshot = false;
+          particles = [];
         }
-
-        // Рисуем символы с мягким фиолетовым свечением
-        ctx.shadowColor = '#b84dff';
-        ctx.shadowBlur = 7;
-        for (let sy = 0; sy < rows; sy++) {
-          for (let sx = 0; sx < cols; sx++) {
-            const idx = sy * cols + sx;
-            if (charBuf[idx]) {
-              ctx.fillStyle = colorBuf[idx];
-              ctx.fillText(charBuf[idx], sx * cell + cell / 2, sy * cell + cell / 2);
-              // Собираем частицы для распада
-              if (Math.random() < 0.04) {
-                particles.push({
-                  x: sx * cell + cell / 2,
-                  y: sy * cell + cell / 2,
-                  vx: Math.random() * 1.4 + 0.4,
-                  vy: -Math.random() * 1.2 - 0.15,
-                  phase: Math.random() * Math.PI * 2,
-                  alpha: 1,
-                  ch: charBuf[idx],
-                  color: colorBuf[idx]
-                });
-              }
-            }
-          }
+        buildRoseFrame(t);
+        blitRoseWithGlow(0.95);
+      } else if (t < 13.0) {
+        if (!dissolvedSnapshot) {
+          buildRoseFrame(10.59);
+          snapshotParticles();
         }
-        ctx.shadowBlur = 0;
-      } else if (t < 14.5) {
-        // Распад на частицы (как в dissolve() на видео)
-        ctx.shadowColor = '#b84dff';
-        ctx.shadowBlur = 6;
-        for (const p of particles) {
-          p.vx += 0.06;
-          p.x += p.vx;
-          p.y += p.vy + Math.sin(t * 3 + p.phase) * 0.65;
-          p.alpha -= 0.015;
-          if (p.alpha > 0) {
-            ctx.globalAlpha = p.alpha;
-            ctx.fillStyle = p.color;
-            ctx.fillText(p.ch, p.x, p.y);
-          }
-        }
-        ctx.globalAlpha = 1;
-        ctx.shadowBlur = 0;
+        drawDissolveFrame(t);
+        const fadeGlow = Math.max(0.25, 1 - (t - 10.6) / 2.6);
+        blitRoseWithGlow(fadeGlow);
       }
 
       requestAnimationFrame(draw);
@@ -785,4 +1107,3 @@
   </script>
 </body>
 </html>
-
