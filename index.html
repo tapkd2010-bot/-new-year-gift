@@ -168,7 +168,7 @@
     .num { color: #ff9bc6; }
 
     /* ============================================================
-       ЛИСТОК ПЕРГАМЕНТА (СТИЛЬ МЯТОЙ СТАРОЙ БУМАГИ)
+       ЛИСТОК ПЕРГАМЕНТА (СТИЛЬ МЯТОЙ СТАРОЙ БУМАГИ + 3D ПАРАЛЛАКС)
        ============================================================ */
     .greeting-stage {
       position: fixed;
@@ -187,26 +187,23 @@
       pointer-events: auto;
     }
 
-    /* Тень и неровный мятый край */
     .paper-sheet {
       position: relative;
       --sheen-x: 50%;
       --sheen-y: 38%;
       padding: 28px 24px 26px 26px;
       border-radius: 3px;
+      will-change: transform;
+      transform-style: preserve-3d;
       background-color: var(--paper-base);
       background-image:
-        /* Подвижный тёплый блик */
         radial-gradient(ellipse 85% 68% at var(--sheen-x) var(--sheen-y), rgba(255, 238, 200, 0.30) 0%, rgba(255, 238, 200, 0) 68%),
-        /* Диагональные заломы бумаги */
         linear-gradient(128deg, rgba(84, 50, 20, 0.16) 0%, rgba(255, 244, 214, 0.16) 36%, rgba(78, 46, 18, 0.22) 37.2%, rgba(235, 204, 152, 0.08) 41%, transparent 56%),
         linear-gradient(52deg, transparent 22%, rgba(86, 52, 22, 0.20) 23.2%, rgba(255, 240, 205, 0.18) 25%, transparent 38%),
         linear-gradient(164deg, rgba(72, 42, 16, 0.18) 0%, transparent 18%, rgba(255, 242, 210, 0.12) 60%, rgba(68, 38, 14, 0.24) 61.4%, transparent 72%),
-        /* Пятна старины */
         radial-gradient(circle at 18% 82%, rgba(92, 52, 20, 0.26) 0%, transparent 30%),
         radial-gradient(circle at 86% 16%, rgba(102, 58, 22, 0.22) 0%, transparent 28%),
         radial-gradient(circle at 46% 74%, rgba(82, 46, 18, 0.16) 0%, transparent 24%),
-        /* Затемнение по краям (эффект старого пергамента) */
         radial-gradient(ellipse 95% 92% at 50% 50%, rgba(226, 193, 142, 0.15) 42%, rgba(140, 92, 46, 0.36) 80%, rgba(78, 46, 18, 0.68) 100%);
       box-shadow:
         0 26px 65px rgba(0, 0, 0, 0.78),
@@ -214,7 +211,6 @@
         inset 0 0 28px rgba(72, 40, 14, 0.52),
         inset 0 0 6px rgba(48, 26, 8, 0.65),
         inset 2px 2px 6px rgba(255, 238, 202, 0.24);
-      /* Рваный, слегка помятый силуэт листа */
       clip-path: polygon(
         1.2% 0.6%, 6% 1.4%, 11% 0.2%, 17% 1.1%, 24% 0.5%, 31% 1.5%, 38% 0.3%, 46% 1.2%,
         54% 0.4%, 62% 1.3%, 70% 0.2%, 78% 1.0%, 86% 0.4%, 93% 1.4%, 98.8% 0.7%,
@@ -229,7 +225,6 @@
       color: var(--ink);
     }
 
-    /* Тонкое бумажное зерно и крапинки */
     .paper-sheet::before {
       content: "";
       position: absolute;
@@ -245,7 +240,6 @@
       background-position: 3px 5px, 17px 13px, 0 0;
     }
 
-    /* Складчатые загнутые уголки и тени заломов */
     .paper-sheet::after {
       content: "";
       position: absolute;
@@ -267,6 +261,7 @@
       padding-right: 12px;
       scrollbar-width: none;
       -ms-overflow-style: none;
+      transform: translateZ(14px);
     }
     .greeting-wrap::-webkit-scrollbar { display: none; }
 
@@ -340,7 +335,6 @@
     }
     .replay-btn:hover { background: rgba(98, 60, 24, 0.24); transform: translateY(-1px); }
 
-    /* Индикатор прокрутки внутри листа */
     .paper-rail {
       position: absolute;
       top: 28px;
@@ -380,7 +374,6 @@
       50% { transform: translate(-50%, -3px); }
     }
 
-    /* Всплеск сердечек */
     #heartBurstLayer {
       position: fixed;
       inset: 0;
@@ -445,7 +438,6 @@
       border: 1px solid rgba(212, 162, 118, 0.22);
     }
 
-    /* Внутреннее письмо, выезжающее из конверта */
     .env-letter {
       position: absolute;
       left: 7%; right: 7%;
@@ -477,7 +469,6 @@
     }
     .envelope.open .env-letter { transform: translateY(-46%); }
 
-    /* Передний карман конверта */
     .env-pocket {
       position: absolute;
       inset: 0;
@@ -510,7 +501,6 @@
       pointer-events: none;
     }
 
-    /* Верхний клапан конверта */
     .env-flap {
       position: absolute;
       inset: 0;
@@ -531,7 +521,6 @@
       z-index: 1;
     }
 
-    /* Контейнер сургучной печати */
     .env-seal {
       position: absolute;
       left: 50%;
@@ -550,7 +539,6 @@
       45% { transform: translate(-50%, -50%) scale(0.92); }
     }
 
-    /* Свечение и зарядка вокруг печати */
     .seal-glow {
       position: absolute;
       left: 50%; top: 50%;
@@ -580,7 +568,6 @@
     }
     .seal-charge-ring.active { opacity: 1; }
 
-    /* Две половинки печати — при открытии реально раскалываются и падают! */
     .seal-half {
       position: absolute;
       inset: 0;
@@ -597,11 +584,9 @@
       clip-path: polygon(52% 0, 100% 0, 100% 100%, 51% 100%, 47% 84%, 53% 66%, 46% 50%, 54% 33%, 48% 18%);
       transform-origin: 66% 58%;
     }
-    /* Во время удержания — микротрещина и лёгкое расхождение половинок */
     .seal-half-left.cracking { transform: translate(calc(var(--crack, 0) * -2.2px), calc(var(--crack, 0) * 0.6px)) rotate(calc(var(--crack, 0) * -3deg)); }
     .seal-half-right.cracking { transform: translate(calc(var(--crack, 0) * 2.2px), calc(var(--crack, 0) * 0.4px)) rotate(calc(var(--crack, 0) * 3deg)); }
 
-    /* В момент вскрытия — раскол, отскок и падение половинок сургуча */
     .envelope.open .seal-half-left {
       transform: translate(-34px, 56px) rotate(-42deg) scale(0.94);
       opacity: 0;
@@ -611,7 +596,6 @@
       opacity: 0;
     }
 
-    /* Линия разлома, загорающаяся при удержании */
     .seal-crack-svg {
       position: absolute;
       inset: 0;
@@ -1412,7 +1396,6 @@
           }
         }
 
-        // Появление трещины и лёгкое расхождение половинок печати при удержании
         const crackAmt = holdProgress > 0.30 ? Math.min(1, (holdProgress - 0.30) / 0.65) : 0;
         sealCrackLineEl.style.opacity = crackAmt.toFixed(2);
         if (crackAmt > 0.02) {
@@ -1709,6 +1692,7 @@
       if (!isMuted && audioCtx && audioCtx.state === 'running') scheduleTone(76, audioCtx.currentTime, 1.4, 0.06, 'sine', true);
       smoothTargetScroll = null;
       greetingStageEl.classList.remove('visible');
+      paperSheetEl.style.transform = '';
       codeBoxEl.classList.remove('dimmed', 'expanded');
       greetingEl.scrollTop = 0;
       titleCursorEl.classList.remove('hidden');
@@ -1811,10 +1795,25 @@
       }
     }
 
+    // 3D-параллакс и блик света на финальном листке пергамента
     function updatePaperLight(now) {
       if (!greetingStageEl.classList.contains('visible')) return;
-      paperSheetEl.style.setProperty('--sheen-x', `${(50 + Math.sin(now * 0.00055) * 26 + curPx * 18).toFixed(1)}%`);
-      paperSheetEl.style.setProperty('--sheen-y', `${(38 + Math.cos(now * 0.00043) * 22 + curPy * 16).toFixed(1)}%`);
+
+      curPx += (targetPx - curPx) * 0.065;
+      curPy += (targetPy - curPy) * 0.065;
+
+      paperSheetEl.style.setProperty('--sheen-x', `${(50 + Math.sin(now * 0.00055) * 26 + curPx * 20).toFixed(1)}%`);
+      paperSheetEl.style.setProperty('--sheen-y', `${(38 + Math.cos(now * 0.00043) * 22 + curPy * 18).toFixed(1)}%`);
+
+      const idleY = Math.sin(now * 0.0011) * 2.6;
+      const idleRot = Math.cos(now * 0.00085) * 0.45;
+      const rx = (-curPy * 5.2).toFixed(2);
+      const ry = (curPx * 6.4 + idleRot).toFixed(2);
+      const tx = (curPx * 5.5).toFixed(2);
+      const ty = (curPy * 3.8 + idleY).toFixed(2);
+
+      paperSheetEl.style.transform =
+        `perspective(950px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0)`;
     }
 
     function drawRoseBackdrop(strength, pulseExtra) {
