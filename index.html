@@ -4,6 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>С Новым годом, любимая</title>
+  <meta name="description" content="Личное новогоднее письмо для тебя — открой, когда будешь одна." />
+  <meta name="theme-color" content="#10031c" />
+
+  <!-- Превью ссылки для Telegram, VK и других мессенджеров -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:title" content="С Новым годом, любимая ✦" />
+  <meta property="og:description" content="Письмо для тебя. Открой, когда будешь одна — внутри маленький сюрприз." />
+  <meta property="og:site_name" content="Для тебя" />
+  <!-- Чтобы в превью отображалась картинка, загрузи скриншот конверта/розы (1200×630)
+       как preview.jpg в репозиторий и раскомментируй 3 строчки ниже, подставив свой адрес: -->
+  <!-- <meta property="og:image" content="https://ТВОЙ-НИК.github.io/НАЗВАНИЕ-РЕПО/preview.jpg" /> -->
+  <!-- <meta property="og:image:width" content="1200" /> -->
+  <!-- <meta property="og:image:height" content="630" /> -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="С Новым годом, любимая ✦" />
+  <meta name="twitter:description" content="Письмо для тебя. Открой, когда будешь одна — внутри маленький сюрприз." />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&family=Marck+Script&display=swap" rel="stylesheet" />
@@ -48,7 +66,7 @@
     .sound-btn.muted { opacity: 0.6; }
     .sound-btn svg { width: 16px; height: 16px; display: block; }
 
-    /* Состаренный винтажный конверт с сургучной печатью */
+    /* Состаренный винтажный конверт с сургучной печатью и параллаксом */
     .envelope-overlay {
       position: fixed;
       inset: 0;
@@ -81,6 +99,11 @@
     @keyframes pulse {
       0%, 100% { opacity: 0.5; }
       50% { opacity: 0.95; }
+    }
+
+    .envelope-parallax {
+      will-change: transform;
+      transform: perspective(900px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0);
     }
 
     .envelope {
@@ -120,16 +143,6 @@
       position: absolute;
       inset: 0;
       z-index: 0;
-    }
-    .env-grain {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0.22;
-      mix-blend-mode: multiply;
-      background-image:
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-      background-size: 220px 220px;
     }
 
     /* Внутреннее письмо */
@@ -482,7 +495,7 @@
     .greeting::before { margin-bottom: 12px; }
     .greeting::after { margin-top: 12px; }
 
-    /* Подпись внутри карточки */
+    /* Подпись внутри карточки и кликабельное сердечко-пасхалка */
     .greeting-sign {
       margin-top: 16px;
       font-family: "Marck Script", cursive;
@@ -493,13 +506,26 @@
     }
     .sign-heart {
       display: inline-block;
-      margin-left: 3px;
+      padding: 4px 6px;
+      margin: -4px -4px -4px -1px;
       color: #9e2a4b;
       font-family: Georgia, serif;
       font-style: normal;
       font-size: 18px;
       vertical-align: 1px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
       animation: heartBeat 2.4s infinite ease-in-out;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+      outline: none;
+    }
+    .sign-heart:hover {
+      color: #c22e5b;
+      text-shadow: 0 0 10px rgba(194, 46, 91, 0.42);
+    }
+    .sign-heart.pop {
+      animation: heartPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
     }
     @keyframes heartBeat {
       0%, 100% { transform: scale(1); }
@@ -507,6 +533,46 @@
       28% { transform: scale(1); }
       42% { transform: scale(1.12); }
       56% { transform: scale(1); }
+    }
+    @keyframes heartPop {
+      0% { transform: scale(1); color: #9e2a4b; }
+      35% { transform: scale(1.58) rotate(-8deg); color: #d6336c; }
+      70% { transform: scale(0.92) rotate(5deg); color: #b82d5a; }
+      100% { transform: scale(1) rotate(0deg); color: #9e2a4b; }
+    }
+
+    /* Слой поверх карточки для фейерверка из мини-сердечек */
+    .heart-burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      overflow: hidden;
+    }
+    .burst-item {
+      position: fixed;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      font-family: Georgia, serif;
+      line-height: 1;
+      text-shadow: 0 0 8px currentColor;
+      animation: burstFly var(--dur, 1.2s) cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
+    }
+    @keyframes burstFly {
+      0% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px))) scale(0.45) rotate(0deg);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--tx, 0px) * 0.42), calc(-50% + var(--ty, 0px) * 0.42)) scale(var(--sc, 1.1)) rotate(calc(var(--rot, 0deg) * 0.4));
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px) - 24px)) scale(calc(var(--sc, 1) * 0.55)) rotate(var(--rot, 0deg));
+      }
     }
 
     .scroll-hint {
@@ -637,7 +703,7 @@
   </style>
 </head>
 <body>
-  <!-- SVG-ресурсы: маска оборванной бумаги + градиенты и текстуры конверта и печати -->
+  <!-- SVG-ресурсы: маска оборванной бумаги + градиенты, текстуры конверта, штемпеля и печати -->
   <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
     <defs>
       <mask id="tornPaperMask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox">
@@ -741,11 +807,20 @@
         <stop offset="100%" stop-color="#8c0c14" stop-opacity="0" />
       </linearGradient>
 
+      <radialGradient id="waxSheenGrad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff0ec" stop-opacity="0.38" />
+        <stop offset="48%" stop-color="#ffbfb8" stop-opacity="0.14" />
+        <stop offset="100%" stop-color="#ffbfb8" stop-opacity="0" />
+      </radialGradient>
+
       <filter id="waxLetterSoft" x="-25%" y="-25%" width="150%" height="150%">
         <feGaussianBlur stdDeviation="0.34" />
       </filter>
 
-      <!-- Единый контур верхнего клапана (переиспользуется на лицевой и обратной стороне) -->
+      <!-- Контуры конверта и клапанов -->
+      <path id="envBodyPath" d="M 3 4 L 78 2 L 154 3.4 L 228 1.5 L 285 3.6 L 286.6 72 L 284.6 134 L 285.6 188 L 216 190.4 L 146 188.9 L 68 190.2 L 4 188 L 1.6 124 L 3.4 58 Z" />
+      <clipPath id="envBodyClip"><use href="#envBodyPath" /></clipPath>
+
       <path id="topFlapPath" d="
         M 2 4 L 68 1.8 L 138 3.2 L 214 1.2 L 285 3.6
         L 262 24 L 228 52 L 191 79 L 161 101
@@ -765,6 +840,10 @@
 
       <path id="rightFlapPath" d="M 285 4 L 286.6 74 L 284.4 136 L 285.6 188 L 140 99 Z" />
       <clipPath id="rightFlapClip"><use href="#rightFlapPath" /></clipPath>
+
+      <!-- Дуги для надписей на почтовом штемпеле -->
+      <path id="postmarkTopArc" d="M 218.2 102 A 19.8 19.8 0 0 1 257.8 102" />
+      <path id="postmarkBottomArc" d="M 215.2 102 A 22.8 22.8 0 0 0 260.8 102" />
     </defs>
   </svg>
 
@@ -777,192 +856,230 @@
     </svg>
   </button>
 
-  <!-- Винтажный состаренный конверт с глянцевой сургучной печатью «А» -->
+  <!-- Винтажный состаренный конверт со штемпелем, параллаксом и глянцевой печатью «А» -->
   <div class="envelope-overlay" id="envelopeOverlay">
-    <div class="envelope" id="envelope">
-      <!-- Внутренняя спинка конверта -->
-      <div class="env-back">
-        <svg class="env-svg" viewBox="0 0 288 192" aria-hidden="true">
-          <path d="M 3 4 L 78 2 L 154 3.4 L 228 1.5 L 285 3.6 L 286.6 72 L 284.6 134 L 285.6 188 L 216 190.4 L 146 188.9 L 68 190.2 L 4 188 L 1.6 124 L 3.4 58 Z" fill="url(#envBackGrad)" stroke="#5b4022" stroke-width="1.2" />
-          <path d="M 3 4 L 78 2 L 154 3.4 L 228 1.5 L 285 3.6 L 286.6 72 L 284.6 134 L 285.6 188 L 216 190.4 L 146 188.9 L 68 190.2 L 4 188 L 1.6 124 L 3.4 58 Z" fill="url(#envNoisePat)" opacity="0.7" />
-        </svg>
-      </div>
-
-      <!-- Письмо внутри -->
-      <div class="env-letter">С Новым годом</div>
-
-      <!-- Передние и боковые состаренные клапаны + тени и заломы -->
-      <div class="env-front">
-        <svg class="env-svg" viewBox="0 0 288 192" aria-hidden="true">
-          <!-- Левый клапан -->
-          <g clip-path="url(#leftFlapClip)">
-            <rect width="288" height="192" fill="url(#envLeftGrad)" />
-            <ellipse cx="14" cy="176" rx="48" ry="30" fill="url(#envStainDark)" />
-            <ellipse cx="26" cy="40" rx="44" ry="32" fill="url(#envStainSoft)" />
-            <!-- Лёгкий залом бумаги -->
-            <path d="M 10 92 L 66 136 M 24 62 L 54 102" stroke="#6e4d2a" stroke-opacity="0.14" stroke-width="1.2" fill="none" />
-            <rect width="288" height="192" fill="url(#envNoisePat)" opacity="0.78" />
-          </g>
-          <use href="#leftFlapPath" fill="none" stroke="#694826" stroke-opacity="0.48" stroke-width="1.4" />
-
-          <!-- Правый клапан -->
-          <g clip-path="url(#rightFlapClip)">
-            <rect width="288" height="192" fill="url(#envRightGrad)" />
-            <ellipse cx="278" cy="108" rx="34" ry="54" fill="url(#envStainDark)" />
-            <ellipse cx="268" cy="18" rx="32" ry="26" fill="url(#envStainDark)" />
-            <ellipse cx="250" cy="166" rx="46" ry="28" fill="url(#envStainSoft)" />
-            <!-- Мелкие надрывы и потёртость на правом крае -->
-            <path d="M 284 62 Q 277 68 282 74 Q 276 79 283 86" stroke="#4f3318" stroke-opacity="0.42" stroke-width="1.6" fill="none" />
-            <path d="M 224 94 L 274 134 M 234 52 L 266 78" stroke="#6e4d2a" stroke-opacity="0.11" stroke-width="1.1" fill="none" />
-            <rect width="288" height="192" fill="url(#envNoisePat)" opacity="0.78" />
-          </g>
-          <use href="#rightFlapPath" fill="none" stroke="#694826" stroke-opacity="0.48" stroke-width="1.4" />
-
-          <!-- Мягкая тень от нижнего клапана на боковых -->
-          <use href="#bottomFlapPath" fill="none" stroke="#3f2710" stroke-opacity="0.14" stroke-width="7" stroke-linejoin="round" />
-          <use href="#bottomFlapPath" fill="none" stroke="#3f2710" stroke-opacity="0.22" stroke-width="3" stroke-linejoin="round" />
-
-          <!-- Нижний треугольный клапан -->
-          <g clip-path="url(#bottomFlapClip)">
-            <rect width="288" height="192" fill="url(#envBottomGrad)" />
-            <ellipse cx="14" cy="184" rx="52" ry="26" fill="url(#envStainDark)" />
-            <ellipse cx="276" cy="180" rx="54" ry="30" fill="url(#envStainDark)" />
-            <ellipse cx="92" cy="148" rx="42" ry="24" fill="url(#envStainSoft)" />
-            <ellipse cx="204" cy="156" rx="46" ry="22" fill="url(#envStainSoft)" />
-            <!-- Реалистичные диагональные складки/мятость на лицевой части -->
-            <path d="M 68 178 Q 112 152 146 132" stroke="#ffffff" stroke-opacity="0.26" stroke-width="1.6" fill="none" />
-            <path d="M 68 180 Q 112 154 146 134" stroke="#6e4b28" stroke-opacity="0.16" stroke-width="1.2" fill="none" />
-            <path d="M 184 126 Q 214 156 246 176" stroke="#6e4b28" stroke-opacity="0.13" stroke-width="1.4" fill="none" />
-            <path d="M 183 125 Q 213 155 245 175" stroke="#fff7e6" stroke-opacity="0.2" stroke-width="1.1" fill="none" />
-            <path d="M 18 184 L 106 168" stroke="#6e4b28" stroke-opacity="0.1" stroke-width="1.1" fill="none" />
-            <rect width="288" height="192" fill="url(#envNoisePat)" opacity="0.82" />
-            <!-- Потемнение потёртых краёв -->
-            <use href="#bottomFlapPath" fill="none" stroke="#644423" stroke-opacity="0.42" stroke-width="4.5" />
-          </g>
-          <use href="#bottomFlapPath" fill="none" stroke="#5d3f20" stroke-opacity="0.56" stroke-width="1.15" />
-        </svg>
-      </div>
-
-      <!-- Мягкая тень под закрытым верхним клапаном (исчезает при открытии) -->
-      <div class="flap-shadow">
-        <svg class="env-svg" viewBox="0 0 288 192" aria-hidden="true">
-          <path d="M 2 6 L 58 51 L 127 104 Q 144 117 161 104 L 228 54 L 285 6" fill="none" stroke="#361f0b" stroke-opacity="0.16" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" />
-          <path d="M 2 5 L 58 50 L 127 102 Q 144 115 161 102 L 228 53 L 285 5" fill="none" stroke="#2d1908" stroke-opacity="0.28" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" />
-        </svg>
-      </div>
-
-      <!-- Рукописная подпись на конверте -->
-      <div class="env-signature">От любимого парня, Андрея</div>
-
-      <!-- Откидной двусторонний верхний клапан -->
-      <div class="env-flap">
-        <!-- Лицевая сторона клапана -->
-        <div class="flap-face">
-          <svg class="env-svg" viewBox="0 0 288 116" aria-hidden="true">
-            <g clip-path="url(#topFlapClip)">
-              <rect width="288" height="116" fill="url(#envFlapGrad)" />
-              <ellipse cx="26" cy="14" rx="58" ry="26" fill="url(#envStainDark)" />
-              <ellipse cx="258" cy="12" rx="64" ry="24" fill="url(#envStainDark)" />
-              <ellipse cx="144" cy="108" rx="44" ry="20" fill="url(#envStainSoft)" />
-              <ellipse cx="110" cy="36" rx="40" ry="18" fill="url(#envStainSoft)" />
-              <!-- Складки и потёртость на клапане -->
-              <path d="M 52 14 Q 96 42 132 76" stroke="#6d4b28" stroke-opacity="0.12" stroke-width="1.3" fill="none" />
-              <path d="M 53 13 Q 97 41 133 75" stroke="#fff8ea" stroke-opacity="0.22" stroke-width="1.1" fill="none" />
-              <path d="M 228 12 Q 198 46 164 68" stroke="#6d4b28" stroke-opacity="0.14" stroke-width="1.2" fill="none" />
-              <rect width="288" height="116" fill="url(#envNoisePat)" opacity="0.86" />
-              <!-- Потемнение старых краёв клапана -->
-              <use href="#topFlapPath" fill="none" stroke="#5e3e1e" stroke-opacity="0.48" stroke-width="4.5" />
-            </g>
-            <use href="#topFlapPath" fill="none" stroke="#4f3317" stroke-opacity="0.62" stroke-width="1.2" />
+    <div class="envelope-parallax" id="envelopeParallax">
+      <div class="envelope" id="envelope">
+        <!-- Внутренняя спинка конверта -->
+        <div class="env-back">
+          <svg class="env-svg" viewBox="0 0 288 192" aria-hidden="true">
+            <use href="#envBodyPath" fill="url(#envBackGrad)" stroke="#5b4022" stroke-width="1.2" />
+            <use href="#envBodyPath" fill="url(#envNoisePat)" opacity="0.7" />
           </svg>
         </div>
 
-        <!-- Внутренняя сторона клапана (видна после открытия, зеркально отражена по вертикали) -->
-        <div class="flap-face flap-back">
-          <svg class="env-svg" viewBox="0 0 288 116" aria-hidden="true">
-            <g transform="translate(0, 116) scale(1, -1)">
-              <g clip-path="url(#topFlapClip)">
-                <rect width="288" height="116" fill="url(#envFlapBackGrad)" />
-                <ellipse cx="144" cy="96" rx="90" ry="38" fill="url(#envStainSoft)" />
-                <rect width="288" height="116" fill="url(#envNoisePat)" opacity="0.72" />
-                <use href="#topFlapPath" fill="none" stroke="#4a3118" stroke-opacity="0.38" stroke-width="4" />
+        <!-- Письмо внутри -->
+        <div class="env-letter">С Новым годом</div>
+
+        <!-- Передние и боковые состаренные клапаны + тени, заломы и почтовый штемпель -->
+        <div class="env-front">
+          <svg class="env-svg" viewBox="0 0 288 192" aria-hidden="true">
+            <!-- Левый клапан -->
+            <g clip-path="url(#leftFlapClip)">
+              <rect width="288" height="192" fill="url(#envLeftGrad)" />
+              <ellipse cx="14" cy="176" rx="48" ry="30" fill="url(#envStainDark)" />
+              <ellipse cx="26" cy="40" rx="44" ry="32" fill="url(#envStainSoft)" />
+              <path d="M 10 92 L 66 136 M 24 62 L 54 102" stroke="#6e4d2a" stroke-opacity="0.14" stroke-width="1.2" fill="none" />
+              <rect width="288" height="192" fill="url(#envNoisePat)" opacity="0.78" />
+            </g>
+            <use href="#leftFlapPath" fill="none" stroke="#694826" stroke-opacity="0.48" stroke-width="1.4" />
+
+            <!-- Правый клапан -->
+            <g clip-path="url(#rightFlapClip)">
+              <rect width="288" height="192" fill="url(#envRightGrad)" />
+              <ellipse cx="278" cy="108" rx="34" ry="54" fill="url(#envStainDark)" />
+              <ellipse cx="268" cy="18" rx="32" ry="26" fill="url(#envStainDark)" />
+              <ellipse cx="250" cy="166" rx="46" ry="28" fill="url(#envStainSoft)" />
+              <path d="M 284 62 Q 277 68 282 74 Q 276 79 283 86" stroke="#4f3318" stroke-opacity="0.42" stroke-width="1.6" fill="none" />
+              <path d="M 224 94 L 274 134 M 234 52 L 266 78" stroke="#6e4d2a" stroke-opacity="0.11" stroke-width="1.1" fill="none" />
+              <rect width="288" height="192" fill="url(#envNoisePat)" opacity="0.78" />
+            </g>
+            <use href="#rightFlapPath" fill="none" stroke="#694826" stroke-opacity="0.48" stroke-width="1.4" />
+
+            <!-- Мягкая тень от нижнего клапана на боковых -->
+            <use href="#bottomFlapPath" fill="none" stroke="#3f2710" stroke-opacity="0.14" stroke-width="7" stroke-linejoin="round" />
+            <use href="#bottomFlapPath" fill="none" stroke="#3f2710" stroke-opacity="0.22" stroke-width="3" stroke-linejoin="round" />
+
+            <!-- Нижний треугольный клапан -->
+            <g clip-path="url(#bottomFlapClip)">
+              <rect width="288" height="192" fill="url(#envBottomGrad)" />
+              <ellipse cx="14" cy="184" rx="52" ry="26" fill="url(#envStainDark)" />
+              <ellipse cx="276" cy="180" rx="54" ry="30" fill="url(#envStainDark)" />
+              <ellipse cx="92" cy="148" rx="42" ry="24" fill="url(#envStainSoft)" />
+              <ellipse cx="204" cy="156" rx="46" ry="22" fill="url(#envStainSoft)" />
+              <path d="M 68 178 Q 112 152 146 132" stroke="#ffffff" stroke-opacity="0.26" stroke-width="1.6" fill="none" />
+              <path d="M 68 180 Q 112 154 146 134" stroke="#6e4b28" stroke-opacity="0.16" stroke-width="1.2" fill="none" />
+              <path d="M 184 126 Q 214 156 246 176" stroke="#6e4b28" stroke-opacity="0.13" stroke-width="1.4" fill="none" />
+              <path d="M 183 125 Q 213 155 245 175" stroke="#fff7e6" stroke-opacity="0.2" stroke-width="1.1" fill="none" />
+              <path d="M 18 184 L 106 168" stroke="#6e4b28" stroke-opacity="0.1" stroke-width="1.1" fill="none" />
+              <rect width="288" height="192" fill="url(#envNoisePat)" opacity="0.82" />
+              <use href="#bottomFlapPath" fill="none" stroke="#644423" stroke-opacity="0.42" stroke-width="4.5" />
+            </g>
+            <use href="#bottomFlapPath" fill="none" stroke="#5d3f20" stroke-opacity="0.56" stroke-width="1.15" />
+
+            <!-- Потёртый почтовый штемпель «31.12.2026» -->
+            <g clip-path="url(#envBodyClip)" style="mix-blend-mode: multiply;" opacity="0.46">
+              <g transform="rotate(-13 238 102)" stroke="#3d2618" fill="#3d2618">
+                <!-- Волнистые линии почтового гашения -->
+                <path d="M 264 93.5 Q 268.5 91.2 273 93.5 T 282 93.5" fill="none" stroke-width="0.72" stroke-dasharray="9 1.2 7" opacity="0.82" />
+                <path d="M 264.5 99 Q 269 96.7 273.5 99 T 282.5 99" fill="none" stroke-width="0.72" stroke-dasharray="12 1.1 5" opacity="0.85" />
+                <path d="M 264.5 104.5 Q 269 102.2 273.5 104.5 T 282.5 104.5" fill="none" stroke-width="0.72" stroke-dasharray="7 1.3 10" opacity="0.8" />
+                <path d="M 264 110 Q 268.5 107.7 273 110 T 282 110" fill="none" stroke-width="0.72" stroke-dasharray="10 1.4 6" opacity="0.76" />
+
+                <!-- Двойной слегка прерывистый оттиск кольца -->
+                <circle cx="238" cy="102" r="24.5" fill="none" stroke-width="1.05" stroke-dasharray="20 1.1 13 0.9 28 1.5 15 1.0" />
+                <circle cx="238" cy="102" r="18.2" fill="none" stroke-width="0.78" stroke-dasharray="16 1.2 19 0.8 14 1.3" opacity="0.9" />
+
+                <!-- Горизонтальные полосы вокруг даты -->
+                <line x1="220.6" y1="96.6" x2="255.4" y2="96.6" stroke-width="0.72" stroke-dasharray="15 0.9 18" />
+                <line x1="220.6" y1="107.4" x2="255.4" y2="107.4" stroke-width="0.72" stroke-dasharray="12 1.1 21" />
+
+                <!-- Надписи по кругу -->
+                <text stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="3.7" font-weight="600" letter-spacing="0.85">
+                  <textPath href="#postmarkTopArc" startOffset="50%" text-anchor="middle">ПОЧТА ЛЮБВИ</textPath>
+                </text>
+                <text stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="3.6" font-weight="600" letter-spacing="0.8">
+                  <textPath href="#postmarkBottomArc" startOffset="50%" text-anchor="middle">С ЛЮБОВЬЮ</textPath>
+                </text>
+
+                <!-- Центральная дата -->
+                <text x="238" y="104.2" stroke="none" text-anchor="middle"
+                  font-family="Cormorant Garamond, Georgia, serif"
+                  font-size="6.2" font-weight="600" letter-spacing="0.45">31.12.2026</text>
               </g>
-              <use href="#topFlapPath" fill="none" stroke="#4a3118" stroke-opacity="0.58" stroke-width="1.2" />
             </g>
           </svg>
         </div>
-      </div>
 
-      <!-- Глянцевая бордовая сургучная печать с едва заметной буквой «А» -->
-      <div class="env-seal" aria-hidden="true">
-        <svg viewBox="0 0 88 88" width="100%" height="100%">
-          <!-- Внешняя расплывшаяся капля сургуча -->
-          <path d="
-            M 44 10
-            C 56 8.5, 67 13.5, 73 23
-            C 79 31.5, 81 42, 76.5 53
-            C 72.5 63.5, 64.5 72.5, 53.5 76
-            C 42.5 79.5, 31 79, 21.5 72.5
-            C 12 65.5, 8.5 54, 9.5 42.5
-            C 10.5 31.5, 16.5 22, 26 16
-            C 31.5 12.5, 37.5 10.8, 44 10 Z"
-            fill="url(#waxBodyGrad)" />
+        <!-- Мягкая тень под закрытым верхним клапаном (исчезает при открытии) -->
+        <div class="flap-shadow">
+          <svg class="env-svg" viewBox="0 0 288 192" aria-hidden="true">
+            <path d="M 2 6 L 58 51 L 127 104 Q 144 117 161 104 L 228 54 L 285 6" fill="none" stroke="#361f0b" stroke-opacity="0.16" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" />
+            <path d="M 2 5 L 58 50 L 127 102 Q 144 115 161 102 L 228 53 L 285 5" fill="none" stroke="#2d1908" stroke-opacity="0.28" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+        </div>
 
-          <!-- Второй выступающий мягкий наплыв расплавленного края -->
-          <path d="
-            M 42.5 14
-            C 52.5 12.8, 63.5 17.5, 69 26.5
-            C 74.5 35.5, 75.5 46, 71 55.5
-            C 66.5 65, 58 71.5, 47.5 73.2
-            C 36.5 75, 25.5 71.8, 19.2 63.5
-            C 13 55.2, 12.2 44.5, 15.8 34.5
-            C 19.5 24.5, 29.5 15.5, 42.5 14 Z"
-            fill="url(#waxPoolGrad)"
-            stroke="#360205" stroke-opacity="0.32" stroke-width="1" />
+        <!-- Рукописная подпись на конверте -->
+        <div class="env-signature">От любимого парня, Андрея</div>
 
-          <!-- Мягкий глянцевый блик по внешнему бортику -->
-          <path d="M 19 35 C 21 22, 33 14, 48 15"
-            fill="none" stroke="url(#waxRimHighlight)" stroke-width="3.2" stroke-linecap="round" />
-          <path d="M 14.5 43 C 14 34, 18 25, 26 19.5"
-            fill="none" stroke="#ffe1dc" stroke-opacity="0.42" stroke-width="1.6" stroke-linecap="round" />
-          <path d="M 65 21 C 72 28, 75.5 37, 74.5 47"
-            fill="none" stroke="#f09a96" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round" />
-          <path d="M 55 71 C 62 68.5, 68 62.5, 71.5 55.5"
-            fill="none" stroke="#ffbfb8" stroke-opacity="0.22" stroke-width="1.7" stroke-linecap="round" />
+        <!-- Откидной двусторонний верхний клапан -->
+        <div class="env-flap">
+          <div class="flap-face">
+            <svg class="env-svg" viewBox="0 0 288 116" aria-hidden="true">
+              <g clip-path="url(#topFlapClip)">
+                <rect width="288" height="116" fill="url(#envFlapGrad)" />
+                <ellipse cx="26" cy="14" rx="58" ry="26" fill="url(#envStainDark)" />
+                <ellipse cx="258" cy="12" rx="64" ry="24" fill="url(#envStainDark)" />
+                <ellipse cx="144" cy="108" rx="44" ry="20" fill="url(#envStainSoft)" />
+                <ellipse cx="110" cy="36" rx="40" ry="18" fill="url(#envStainSoft)" />
+                <path d="M 52 14 Q 96 42 132 76" stroke="#6d4b28" stroke-opacity="0.12" stroke-width="1.3" fill="none" />
+                <path d="M 53 13 Q 97 41 133 75" stroke="#fff8ea" stroke-opacity="0.22" stroke-width="1.1" fill="none" />
+                <path d="M 228 12 Q 198 46 164 68" stroke="#6d4b28" stroke-opacity="0.14" stroke-width="1.2" fill="none" />
+                <rect width="288" height="116" fill="url(#envNoisePat)" opacity="0.86" />
+                <use href="#topFlapPath" fill="none" stroke="#5e3e1e" stroke-opacity="0.48" stroke-width="4.5" />
+              </g>
+              <use href="#topFlapPath" fill="none" stroke="#4f3317" stroke-opacity="0.62" stroke-width="1.2" />
+            </svg>
+          </div>
 
-          <!-- Вдавленная центральная лунка штампа -->
-          <ellipse cx="44" cy="44.5" rx="21" ry="21.5" transform="rotate(-5 44 44.5)"
-            fill="url(#waxDishGrad)" stroke="#380205" stroke-opacity="0.55" stroke-width="1.6" />
-          <!-- Светлая внутренняя фаска снизу-справа -->
-          <path d="M 30 61 A 20.5 20.5 0 0 0 63 39"
-            fill="none" stroke="#ffaea8" stroke-opacity="0.24" stroke-width="1.4" stroke-linecap="round" />
-          <!-- Тонкое вдавленное кольцо внутри печати -->
-          <ellipse cx="44" cy="44.5" rx="17.2" ry="17.6" transform="rotate(-5 44 44.5)"
-            fill="none" stroke="#300204" stroke-opacity="0.42" stroke-width="1.2" />
-          <ellipse cx="44.5" cy="45" rx="16.8" ry="17.2" transform="rotate(-5 44.5 45)"
-            fill="none" stroke="#de6c6e" stroke-opacity="0.18" stroke-width="0.9" />
+          <div class="flap-face flap-back">
+            <svg class="env-svg" viewBox="0 0 288 116" aria-hidden="true">
+              <g transform="translate(0, 116) scale(1, -1)">
+                <g clip-path="url(#topFlapClip)">
+                  <rect width="288" height="116" fill="url(#envFlapBackGrad)" />
+                  <ellipse cx="144" cy="96" rx="90" ry="38" fill="url(#envStainSoft)" />
+                  <rect width="288" height="116" fill="url(#envNoisePat)" opacity="0.72" />
+                  <use href="#topFlapPath" fill="none" stroke="#4a3118" stroke-opacity="0.38" stroke-width="4" />
+                </g>
+                <use href="#topFlapPath" fill="none" stroke="#4a3118" stroke-opacity="0.58" stroke-width="1.2" />
+              </g>
+            </svg>
+          </div>
+        </div>
 
-          <!-- Едва заметная тиснёная буква «А» (только свет и тень того же воска) -->
-          <g filter="url(#waxLetterSoft)" transform="rotate(-5 44 44.5)">
-            <text x="43.3" y="51.9" text-anchor="middle"
-              font-family="Cormorant Garamond, Georgia, serif"
-              font-size="25" font-weight="600"
-              fill="rgba(32, 2, 4, 0.52)">А</text>
-            <text x="44.7" y="53.1" text-anchor="middle"
-              font-family="Cormorant Garamond, Georgia, serif"
-              font-size="25" font-weight="600"
-              fill="rgba(222, 92, 96, 0.27)">А</text>
-            <text x="44" y="52.5" text-anchor="middle"
-              font-family="Cormorant Garamond, Georgia, serif"
-              font-size="25" font-weight="600"
-              fill="rgba(116, 12, 18, 0.34)">А</text>
-          </g>
+        <!-- Глянцевая бордовая сургучная печать с едва заметной буквой «А» и живым бликом -->
+        <div class="env-seal" aria-hidden="true">
+          <svg viewBox="0 0 88 88" width="100%" height="100%">
+            <defs>
+              <path id="waxOuterPath" d="
+                M 44 10
+                C 56 8.5, 67 13.5, 73 23
+                C 79 31.5, 81 42, 76.5 53
+                C 72.5 63.5, 64.5 72.5, 53.5 76
+                C 42.5 79.5, 31 79, 21.5 72.5
+                C 12 65.5, 8.5 54, 9.5 42.5
+                C 10.5 31.5, 16.5 22, 26 16
+                C 31.5 12.5, 37.5 10.8, 44 10 Z" />
+              <clipPath id="waxOuterClip"><use href="#waxOuterPath" /></clipPath>
+            </defs>
 
-          <!-- Крошечные влажные блики на самом верху кромки -->
-          <ellipse cx="26.5" cy="23.5" rx="4.2" ry="1.8" transform="rotate(-38 26.5 23.5)"
-            fill="#ffeae6" fill-opacity="0.5" />
-          <circle cx="21.5" cy="30" r="1.2" fill="#ffffff" fill-opacity="0.55" />
-        </svg>
+            <!-- Внешняя расплывшаяся капля сургуча -->
+            <use href="#waxOuterPath" fill="url(#waxBodyGrad)" />
+
+            <!-- Второй выступающий мягкий наплыв расплавленного края -->
+            <path d="
+              M 42.5 14
+              C 52.5 12.8, 63.5 17.5, 69 26.5
+              C 74.5 35.5, 75.5 46, 71 55.5
+              C 66.5 65, 58 71.5, 47.5 73.2
+              C 36.5 75, 25.5 71.8, 19.2 63.5
+              C 13 55.2, 12.2 44.5, 15.8 34.5
+              C 19.5 24.5, 29.5 15.5, 42.5 14 Z"
+              fill="url(#waxPoolGrad)"
+              stroke="#360205" stroke-opacity="0.32" stroke-width="1" />
+
+            <!-- Мягкий глянцевый блик по внешнему бортику -->
+            <path d="M 19 35 C 21 22, 33 14, 48 15"
+              fill="none" stroke="url(#waxRimHighlight)" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M 14.5 43 C 14 34, 18 25, 26 19.5"
+              fill="none" stroke="#ffe1dc" stroke-opacity="0.42" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M 65 21 C 72 28, 75.5 37, 74.5 47"
+              fill="none" stroke="#f09a96" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round" />
+            <path d="M 55 71 C 62 68.5, 68 62.5, 71.5 55.5"
+              fill="none" stroke="#ffbfb8" stroke-opacity="0.22" stroke-width="1.7" stroke-linecap="round" />
+
+            <!-- Вдавленная центральная лунка штампа -->
+            <ellipse cx="44" cy="44.5" rx="21" ry="21.5" transform="rotate(-5 44 44.5)"
+              fill="url(#waxDishGrad)" stroke="#380205" stroke-opacity="0.55" stroke-width="1.6" />
+            <path d="M 30 61 A 20.5 20.5 0 0 0 63 39"
+              fill="none" stroke="#ffaea8" stroke-opacity="0.24" stroke-width="1.4" stroke-linecap="round" />
+            <ellipse cx="44" cy="44.5" rx="17.2" ry="17.6" transform="rotate(-5 44 44.5)"
+              fill="none" stroke="#300204" stroke-opacity="0.42" stroke-width="1.2" />
+            <ellipse cx="44.5" cy="45" rx="16.8" ry="17.2" transform="rotate(-5 44.5 45)"
+              fill="none" stroke="#de6c6e" stroke-opacity="0.18" stroke-width="0.9" />
+
+            <!-- Едва заметная тиснёная буква «А» -->
+            <g filter="url(#waxLetterSoft)" transform="rotate(-5 44 44.5)">
+              <text x="43.3" y="51.9" text-anchor="middle"
+                font-family="Cormorant Garamond, Georgia, serif"
+                font-size="25" font-weight="600"
+                fill="rgba(32, 2, 4, 0.52)">А</text>
+              <text x="44.7" y="53.1" text-anchor="middle"
+                font-family="Cormorant Garamond, Georgia, serif"
+                font-size="25" font-weight="600"
+                fill="rgba(222, 92, 96, 0.27)">А</text>
+              <text x="44" y="52.5" text-anchor="middle"
+                font-family="Cormorant Garamond, Georgia, serif"
+                font-size="25" font-weight="600"
+                fill="rgba(116, 12, 18, 0.34)">А</text>
+            </g>
+
+            <!-- Крошечные влажные блики на самом верху кромки -->
+            <ellipse cx="26.5" cy="23.5" rx="4.2" ry="1.8" transform="rotate(-38 26.5 23.5)"
+              fill="#ffeae6" fill-opacity="0.5" />
+            <circle cx="21.5" cy="30" r="1.2" fill="#ffffff" fill-opacity="0.55" />
+
+            <!-- Подвижный глянцевый отблеск, реагирующий на наклон/курсор -->
+            <g clip-path="url(#waxOuterClip)">
+              <g id="waxGlint" transform="translate(0, 0)">
+                <ellipse cx="38" cy="34" rx="22" ry="13" transform="rotate(-32 38 34)"
+                  fill="url(#waxSheenGrad)" />
+                <ellipse cx="30" cy="26" rx="7" ry="2.4" transform="rotate(-34 30 26)"
+                  fill="#fff4f1" fill-opacity="0.28" />
+              </g>
+            </g>
+          </svg>
+        </div>
       </div>
     </div>
     <div class="envelope-hint">Нажми на конверт, чтобы открыть</div>
@@ -983,7 +1100,7 @@
           <div class="greeting-body">
             С Новым годом, любимая. Честно, за этот год я ещё сильнее понял, как много ты для меня значишь. Понял, как ты мне дорога и важна, и что каждый день рядом с тобой для меня — отдельная краска, которая с каждым разом привносит всё больше цветов в мою жизнь. Рядом с тобой даже сложный день становится понятнее — в твоём голосе, взгляде и мелочах есть своя тихая магия. Магия, способная вмиг успокоить меня, приручить, как верного питомца. Хочу, чтобы в новом году у тебя было больше лёгкости, тишины внутри и сил на всё, что тебе дорого. Пусть мечты сбываются вовремя, а я всегда буду рядом и всегда буду любить тебя.
           </div>
-          <div class="greeting-sign">Твой Ангелок <span class="sign-heart" aria-label="сердечко">♥</span></div>
+          <div class="greeting-sign">Твой Ангелок <span class="sign-heart" id="signHeart" role="button" tabindex="0" aria-label="сердечко">♥</span></div>
         </div>
         <div class="paper-rail" id="paperRail">
           <div class="paper-rail-thumb" id="paperRailThumb"></div>
@@ -1000,6 +1117,9 @@
       <span>Посмотреть розу ещё раз</span>
     </button>
   </div>
+
+  <!-- Слой для мини-фейерверка из сердечек поверх письма -->
+  <div class="heart-burst-layer" id="heartBurstLayer" aria-hidden="true"></div>
 
   <div class="code-box" id="codeBox">
     <div class="code-header">
@@ -1020,6 +1140,8 @@
     const topAreaEl = document.getElementById('topArea');
     const greetingStageEl = document.getElementById('greetingStage');
     const greetingEl = document.getElementById('greeting');
+    const signHeartEl = document.getElementById('signHeart');
+    const heartBurstLayerEl = document.getElementById('heartBurstLayer');
     const paperRailEl = document.getElementById('paperRail');
     const paperRailThumbEl = document.getElementById('paperRailThumb');
     const scrollHintEl = document.getElementById('scrollHint');
@@ -1028,7 +1150,9 @@
     const soundIcon = document.getElementById('soundIcon');
     const waitHintEl = document.getElementById('waitHint');
     const envelopeOverlay = document.getElementById('envelopeOverlay');
+    const envelopeParallaxEl = document.getElementById('envelopeParallax');
     const envelopeEl = document.getElementById('envelope');
+    const waxGlintEl = document.getElementById('waxGlint');
     const titleEl = document.getElementById('title');
     const titleTextEl = document.getElementById('titleText');
     const titleCursorEl = document.getElementById('titleCursor');
@@ -1094,6 +1218,66 @@
     ).join('');
     const lineEls = Array.from(codeLinesEl.querySelectorAll('.cl'));
     const LINE_H = 15;
+
+    // ---------------------------------------------------------
+    // Параллакс конверта и перелив блика на сургучной печати
+    // ---------------------------------------------------------
+    let targetPx = 0, targetPy = 0;
+    let curPx = 0, curPy = 0;
+    let baseBeta = null;
+    let envelopeHidden = false;
+
+    function clampUnit(v) {
+      return v < -1 ? -1 : (v > 1 ? 1 : v);
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (envelopeOpened || envelopeHidden) return;
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+      targetPx = clampUnit(nx);
+      targetPy = clampUnit(ny);
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (envelopeOpened || envelopeHidden || !e.touches.length) return;
+      const t = e.touches[0];
+      targetPx = clampUnit((t.clientX / Math.max(1, window.innerWidth)) * 2 - 1);
+      targetPy = clampUnit((t.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
+    }, { passive: true });
+
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+      window.addEventListener('deviceorientation', (e) => {
+        if (envelopeOpened || envelopeHidden) return;
+        if (e.gamma === null || e.beta === null) return;
+        if (baseBeta === null) baseBeta = e.beta;
+        targetPx = clampUnit(e.gamma / 22);
+        targetPy = clampUnit((e.beta - baseBeta) / 22);
+      }, { passive: true });
+    }
+
+    document.addEventListener('mouseleave', () => {
+      if (!envelopeOpened) {
+        targetPx = 0;
+        targetPy = 0;
+      }
+    });
+
+    function updateEnvelopeParallax() {
+      if (envelopeHidden) return;
+      curPx += (targetPx - curPx) * 0.085;
+      curPy += (targetPy - curPy) * 0.085;
+      const rx = (-curPy * 6.5).toFixed(2);
+      const ry = (curPx * 8.5).toFixed(2);
+      const tx = (curPx * 6).toFixed(2);
+      const ty = (curPy * 4.5).toFixed(2);
+      envelopeParallaxEl.style.transform =
+        `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0)`;
+
+      const gx = (curPx * 18).toFixed(2);
+      const gy = (curPy * 15).toFixed(2);
+      waxGlintEl.setAttribute('transform', `translate(${gx}, ${gy})`);
+    }
 
     // ---------------------------------------------------------
     // Плавная инерционная прокрутка текста письма + индикатор
@@ -1282,13 +1466,13 @@
       const noise = ctxA.createBufferSource();
       noise.buffer = buf;
 
-      const bp = ctxA.createBiquadFilter();
+      const bp = audioCtx.createBiquadFilter();
       bp.type = 'bandpass';
       bp.frequency.setValueAtTime(850, now);
       bp.frequency.exponentialRampToValueAtTime(2200, now + 0.42);
       bp.Q.value = 1.25;
 
-      const nGain = ctxA.createGain();
+      const nGain = audioCtx.createGain();
       nGain.gain.setValueAtTime(0.16, now);
       nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
 
@@ -1308,6 +1492,14 @@
       const pool = [76, 79, 81, 84, 88];
       const note = pool[Math.floor(Math.random() * pool.length)];
       scheduleTone(note, audioCtx.currentTime, 0.75, 0.032, 'sine', true);
+    }
+
+    function playHeartChime() {
+      if (isMuted || !audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      scheduleTone(76, now, 1.1, 0.055, 'sine', true);
+      scheduleTone(81, now + 0.09, 1.2, 0.05, 'sine', true);
+      scheduleTone(88, now + 0.18, 1.35, 0.045, 'sine', true);
     }
 
     function startMusicLoop() {
@@ -1347,9 +1539,9 @@
       }, 90);
     }
 
-    function vibrate(ms) {
+    function vibrate(pattern) {
       if (navigator.vibrate) {
-        try { navigator.vibrate(ms); } catch (e) {}
+        try { navigator.vibrate(pattern); } catch (e) {}
       }
     }
 
@@ -1386,6 +1578,69 @@
           nextNoteTime = audioCtx.currentTime + 0.1;
         }).catch(() => {});
       }
+    });
+
+    // ---------------------------------------------------------
+    // Пасхалка: мини-фейерверк из сердечек при нажатии на ♥
+    // ---------------------------------------------------------
+    const BURST_GLYPHS = ['♥', '♥', '♥', '♡', '✦'];
+    const BURST_COLORS = ['#c92a54', '#e64980', '#ff87ab', '#c77dff', '#f5c16c'];
+
+    function triggerHeartBurst(e) {
+      if (e) e.stopPropagation();
+      vibrate([12, 28, 16]);
+      playHeartChime();
+
+      signHeartEl.classList.remove('pop');
+      void signHeartEl.offsetWidth;
+      signHeartEl.classList.add('pop');
+
+      const rect = signHeartEl.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const count = 18;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'burst-item';
+        const glyph = BURST_GLYPHS[i % BURST_GLYPHS.length];
+        el.textContent = glyph;
+
+        const angle = -Math.PI * 0.92 + Math.random() * Math.PI * 0.84 + (Math.random() - 0.5) * 0.55;
+        const dist = 46 + Math.random() * 88;
+        const tx = Math.cos(angle) * dist + (Math.random() - 0.5) * 28;
+        const ty = Math.sin(angle) * dist - 14 - Math.random() * 34;
+        const rot = (Math.random() - 0.5) * 68;
+        const sc = 0.78 + Math.random() * 0.65;
+        const dur = 0.95 + Math.random() * 0.58;
+        const size = glyph === '✦' ? (9 + Math.random() * 7) : (11 + Math.random() * 9);
+
+        el.style.left = `${cx}px`;
+        el.style.top = `${cy}px`;
+        el.style.fontSize = `${size.toFixed(1)}px`;
+        el.style.color = BURST_COLORS[Math.floor(Math.random() * BURST_COLORS.length)];
+        el.style.setProperty('--sx', `${((Math.random() - 0.5) * 6).toFixed(1)}px`);
+        el.style.setProperty('--sy', `${((Math.random() - 0.5) * 6).toFixed(1)}px`);
+        el.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+        el.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+        el.style.setProperty('--rot', `${rot.toFixed(1)}deg`);
+        el.style.setProperty('--sc', sc.toFixed(2));
+        el.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+
+        heartBurstLayerEl.appendChild(el);
+        setTimeout(() => el.remove(), dur * 1000 + 80);
+      }
+    }
+
+    signHeartEl.addEventListener('click', triggerHeartBurst);
+    signHeartEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerHeartBurst(e);
+      }
+    });
+    signHeartEl.addEventListener('animationend', (e) => {
+      if (e.animationName === 'heartPop') signHeartEl.classList.remove('pop');
     });
 
     // ---------------------------------------------------------
@@ -1711,6 +1966,8 @@
     function openEnvelope() {
       if (envelopeOpened) return;
       envelopeOpened = true;
+      targetPx = 0;
+      targetPy = 0;
       vibrate(25);
       playEnvelopeSound();
       envelopeEl.classList.add('open');
@@ -1726,6 +1983,7 @@
           ensureAudio();
           startMusicLoop();
         }
+        setTimeout(() => { envelopeHidden = true; }, 1050);
       }, 1600);
     }
     envelopeOverlay.addEventListener('click', openEnvelope);
@@ -2222,6 +2480,8 @@
     function draw(now) {
       const dtSec = Math.min(0.05, Math.max(0, (now - lastFrameNow) / 1000));
       lastFrameNow = now;
+
+      updateEnvelopeParallax();
 
       ctx.clearRect(0, 0, W, H);
       drawAmbient(now);
