@@ -4,28 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#07020c" />
+  <meta name="description" content="Личное новогоднее письмо для тебя — открой, когда будешь одна." />
   <title>С Новым годом, любимая</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23120520'/%3E%3Cpath d='M32 10 L36.5 27.5 L54 32 L36.5 36.5 L32 54 L27.5 36.5 L10 32 L27.5 27.5 Z' fill='%23e5a3ff'/%3E%3C/svg%3E" />
+
+  <!-- Превью ссылки для мессенджеров -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:title" content="С Новым годом, любимая ✦" />
+  <meta property="og:description" content="Письмо для тебя. Открой, когда будешь одна — внутри маленький сюрприз." />
+  <meta property="og:site_name" content="Для тебя" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="С Новым годом, любимая ✦" />
+  <meta name="twitter:description" content="Письмо для тебя. Открой, когда будешь одна — внутри маленький сюрприз." />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500;700&family=Marck+Script&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@500;600&family=Cormorant+Infant:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Great+Vibes&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #07020c;
-      --ink: #2c1d11;
-      --ink-soft: #4e3622;
+      --ink: #2b1b10;
+      --ink-soft: #563a24;
+      --ink-wine: #5b1d24;
       --accent-lilac: #e5b8ff;
       --accent-gold: #f5c97a;
       --paper-base: #d4b07e;
-      --paper-mid: #c59b64;
-      --paper-edge: #9a6c3c;
-      --paper-dark: #5e3b1b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
-      width: 100%; height: 100%;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
       background: var(--bg);
       color: #f6eaff;
       font-family: "JetBrains Mono", Consolas, monospace;
@@ -46,39 +60,41 @@
     /* Верхний заголовок */
     .top-area {
       position: fixed;
-      top: max(18px, env(safe-area-inset-top));
-      left: 0; right: 0;
+      top: max(14px, env(safe-area-inset-top));
+      left: 0;
+      right: 0;
       z-index: 6;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 2px;
       pointer-events: none;
+      padding: 0 56px;
     }
 
     .title {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-style: italic;
-      font-weight: 600;
-      font-size: clamp(1.65rem, 5.2vw, 2.55rem);
-      letter-spacing: 0.03em;
+      font-family: "Great Vibes", "Bad Script", cursive;
+      font-weight: 400;
+      font-size: clamp(1.95rem, 7.2vw, 3.05rem);
+      line-height: 1.15;
+      letter-spacing: 0.015em;
       color: #f8e8ff;
-      text-shadow: 0 0 18px rgba(196, 86, 255, 0.55), 0 2px 10px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 0 18px rgba(196, 86, 255, 0.6), 0 2px 10px rgba(0, 0, 0, 0.85);
       opacity: 0;
       transform: translateY(-10px);
       transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
       min-height: 1.2em;
       text-align: center;
-      padding: 0 16px;
+      white-space: nowrap;
     }
     .title.show { opacity: 1; transform: translateY(0); }
 
     .cursor {
       display: inline-block;
       width: 2px;
-      height: 0.88em;
-      margin-left: 3px;
-      vertical-align: -0.08em;
+      height: 0.72em;
+      margin-left: 4px;
+      vertical-align: -0.02em;
       background: #e5b8ff;
       box-shadow: 0 0 10px rgba(229, 184, 255, 0.9);
       animation: blink 0.85s steps(1) infinite;
@@ -87,10 +103,11 @@
     @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
     .wait-hint {
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(235, 200, 255, 0.58);
+      font-family: "Cormorant Infant", Georgia, serif;
+      font-style: italic;
+      font-size: 0.96rem;
+      letter-spacing: 0.06em;
+      color: rgba(238, 206, 255, 0.68);
       opacity: 0;
       transition: opacity 0.5s ease;
     }
@@ -99,10 +116,11 @@
     /* Кнопка звука */
     .sound-btn {
       position: fixed;
-      top: max(16px, env(safe-area-inset-top));
-      right: max(16px, env(safe-area-inset-right));
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
       z-index: 40;
-      width: 40px; height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: 1px solid rgba(229, 184, 255, 0.28);
       background: rgba(18, 6, 30, 0.55);
@@ -112,20 +130,21 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
     }
     .sound-btn:hover { transform: scale(1.06); border-color: rgba(229, 184, 255, 0.55); }
-    .sound-btn.muted { opacity: 0.65; }
-    .sound-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sound-btn:active { transform: scale(0.92); }
+    .sound-btn.muted { opacity: 0.62; }
+    .sound-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
     /* Нижний блок кода */
     .code-box {
       position: fixed;
       left: 50%;
-      bottom: max(14px, env(safe-area-inset-bottom));
+      bottom: max(12px, env(safe-area-inset-bottom));
       transform: translate(-50%, 16px);
       width: min(92vw, 490px);
-      height: 122px;
+      height: 118px;
       z-index: 6;
       border-radius: 12px;
       border: 1px solid rgba(214, 150, 255, 0.22);
@@ -139,25 +158,24 @@
       cursor: pointer;
     }
     .code-box.show { opacity: 1; transform: translate(-50%, 0); }
-    .code-box.dimmed { opacity: 0.42; height: 64px; }
-    .code-box.dimmed:hover { opacity: 0.72; }
-    .code-box.dimmed.expanded { opacity: 0.94; height: 192px; }
+    .code-box.dimmed { opacity: 0.4; height: 58px; }
+    .code-box.dimmed:hover { opacity: 0.74; }
+    .code-box.dimmed.expanded { opacity: 0.94; height: 186px; }
 
     .code-viewport {
       position: relative;
       height: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       overflow: hidden;
       mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
     }
     .code-lines {
-      font-size: 10.6px;
+      font-size: 10.4px;
       line-height: 15px;
       color: rgba(232, 206, 255, 0.72);
       white-space: pre;
       will-change: transform;
-      transition: transform 0.14s linear;
     }
     .cl { display: flex; gap: 10px; border-radius: 3px; padding: 0 4px; }
     .cl.active { background: rgba(196, 86, 255, 0.16); color: #fff; }
@@ -168,7 +186,7 @@
     .num { color: #ff9bc6; }
 
     /* ============================================================
-       ЛИСТОК ПЕРГАМЕНТА (СТИЛЬ МЯТОЙ СТАРОЙ БУМАГИ + 3D ПАРАЛЛАКС)
+       ЛИСТОК ПЕРГАМЕНТА (МЯТАЯ БУМАГА + GPU-БЛИК + 3D ПАРАЛЛАКС)
        ============================================================ */
     .greeting-stage {
       position: fixed;
@@ -176,38 +194,58 @@
       top: 44%;
       transform: translate(-50%, -50%) scale(0.92);
       width: min(92vw, 496px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
       z-index: 8;
+      visibility: hidden;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 1.15s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 1.15s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 1.15s;
     }
     .greeting-stage.visible {
+      visibility: visible;
       opacity: 1;
       transform: translate(-50%, -50%) scale(1);
       pointer-events: auto;
+      transition: opacity 1.15s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    }
+
+    .paper-holder {
+      position: relative;
+      width: 100%;
+    }
+
+    /* Мягкая тень на отдельном GPU-слое вместо тяжёлого filter: drop-shadow на 3D-слое */
+    .paper-shadow {
+      position: absolute;
+      inset: 14px -10px -20px -10px;
+      border-radius: 16px;
+      background: radial-gradient(ellipse 64% 62% at 50% 50%, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.44) 50%, rgba(0, 0, 0, 0) 76%);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
     }
 
     .paper-sheet {
       position: relative;
-      --sheen-x: 50%;
-      --sheen-y: 38%;
-      padding: 28px 24px 26px 26px;
+      z-index: 1;
+      padding: 24px 20px 26px 26px;
       border-radius: 3px;
+      overflow: hidden;
       will-change: transform;
       transform-style: preserve-3d;
       background-color: var(--paper-base);
       background-image:
-        radial-gradient(ellipse 85% 68% at var(--sheen-x) var(--sheen-y), rgba(255, 238, 200, 0.30) 0%, rgba(255, 238, 200, 0) 68%),
         linear-gradient(128deg, rgba(84, 50, 20, 0.16) 0%, rgba(255, 244, 214, 0.16) 36%, rgba(78, 46, 18, 0.22) 37.2%, rgba(235, 204, 152, 0.08) 41%, transparent 56%),
         linear-gradient(52deg, transparent 22%, rgba(86, 52, 22, 0.20) 23.2%, rgba(255, 240, 205, 0.18) 25%, transparent 38%),
         linear-gradient(164deg, rgba(72, 42, 16, 0.18) 0%, transparent 18%, rgba(255, 242, 210, 0.12) 60%, rgba(68, 38, 14, 0.24) 61.4%, transparent 72%),
         radial-gradient(circle at 18% 82%, rgba(92, 52, 20, 0.26) 0%, transparent 30%),
         radial-gradient(circle at 86% 16%, rgba(102, 58, 22, 0.22) 0%, transparent 28%),
         radial-gradient(circle at 46% 74%, rgba(82, 46, 18, 0.16) 0%, transparent 24%),
-        radial-gradient(ellipse 95% 92% at 50% 50%, rgba(226, 193, 142, 0.15) 42%, rgba(140, 92, 46, 0.36) 80%, rgba(78, 46, 18, 0.68) 100%);
+        radial-gradient(ellipse 95% 92% at 50% 50%, rgba(226, 193, 142, 0.16) 42%, rgba(140, 92, 46, 0.36) 80%, rgba(78, 46, 18, 0.68) 100%);
       box-shadow:
-        0 26px 65px rgba(0, 0, 0, 0.78),
-        0 6px 18px rgba(0, 0, 0, 0.55),
         inset 0 0 28px rgba(72, 40, 14, 0.52),
         inset 0 0 6px rgba(48, 26, 8, 0.65),
         inset 2px 2px 6px rgba(255, 238, 202, 0.24);
@@ -221,16 +259,16 @@
         1.6% 91%, 0.4% 83%, 1.4% 74%, 0.5% 65%, 1.7% 56%, 0.3% 47%, 1.3% 38%,
         0.5% 29%, 1.6% 20%, 0.4% 11%, 1.3% 4%
       );
-      filter: drop-shadow(0 22px 42px rgba(0, 0, 0, 0.72));
       color: var(--ink);
     }
 
+    /* Текстура волокон бумаги (один раз запекается браузером) */
     .paper-sheet::before {
       content: "";
       position: absolute;
       inset: 0;
       pointer-events: none;
-      opacity: 0.26;
+      opacity: 0.24;
       mix-blend-mode: multiply;
       background-image:
         radial-gradient(rgba(62, 34, 12, 0.35) 1px, transparent 1.1px),
@@ -238,141 +276,344 @@
         repeating-linear-gradient(0deg, rgba(64, 36, 12, 0.03) 0 1px, transparent 1px 4px);
       background-size: 29px 27px, 43px 37px, 100% 4px;
       background-position: 3px 5px, 17px 13px, 0 0;
+      z-index: 0;
     }
 
+    /* Тёмные состаренные углы */
     .paper-sheet::after {
       content: "";
       position: absolute;
       inset: 0;
       pointer-events: none;
+      z-index: 1;
       background:
         linear-gradient(135deg, rgba(62, 34, 12, 0.42) 0%, transparent 10%),
         linear-gradient(225deg, rgba(62, 34, 12, 0.32) 0%, transparent 9%),
         linear-gradient(315deg, rgba(58, 32, 10, 0.40) 0%, transparent 11%),
         linear-gradient(45deg, rgba(58, 32, 10, 0.36) 0%, transparent 9%),
-        linear-gradient(180deg, rgba(255, 240, 205, 0.14) 0%, transparent 6%, transparent 93%, rgba(62, 34, 12, 0.26) 100%);
+        linear-gradient(180deg, rgba(255, 240, 205, 0.14) 0%, transparent 6%, transparent 93%, rgba(62, 34, 12, 0.24) 100%);
+    }
+
+    /* Подвижный блик света на отдельном GPU-слое (без перерисовки текстуры бумаги) */
+    .paper-sheen {
+      position: absolute;
+      inset: -38%;
+      pointer-events: none;
+      z-index: 1;
+      will-change: transform;
+      mix-blend-mode: soft-light;
+      background: radial-gradient(ellipse 46% 38% at 50% 50%, rgba(255, 242, 208, 0.40) 0%, rgba(242, 206, 255, 0.12) 42%, rgba(255, 240, 206, 0) 72%);
     }
 
     .greeting-wrap {
       position: relative;
       z-index: 2;
-      max-height: 56vh;
+      max-height: 52vh;
       overflow-y: auto;
-      padding-right: 12px;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 4px 16px 12px 2px;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      transform: translateZ(14px);
+      transform: translateZ(10px);
     }
     .greeting-wrap::-webkit-scrollbar { display: none; }
 
+    /* Плавное затухание текста у верхнего/нижнего края при прокрутке */
+    .greeting-wrap.has-bottom-fade {
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+    }
+    .greeting-wrap.has-top-fade {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 100%);
+    }
+    .greeting-wrap.has-top-fade.has-bottom-fade {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 84%, transparent 100%);
+    }
+
     .letter-date {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-style: italic;
-      font-size: 0.96rem;
-      color: var(--ink-soft);
-      text-align: right;
-      margin-bottom: 10px;
-      opacity: 0.88;
-    }
-
-    .letter-body {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(1.06rem, 3.6vw, 1.2rem);
-      line-height: 1.56;
-      font-weight: 500;
-      color: var(--ink);
-      text-shadow: 0 1px 0 rgba(255, 238, 204, 0.35);
-    }
-    .letter-body p { margin-bottom: 11px; }
-    .letter-body p:last-child { margin-bottom: 0; }
-
-    .letter-sign {
-      margin-top: 16px;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(78, 46, 18, 0.28);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      justify-content: flex-end;
+      gap: 8px;
+      font-family: "Cormorant Infant", Georgia, serif;
+      font-style: italic;
+      font-size: 0.98rem;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+      opacity: 0.9;
+    }
+    .letter-date::before {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(88, 52, 20, 0.34) 100%);
+    }
+
+    /* Режимы почерка и шрифтов */
+    .letter-body {
+      color: var(--ink);
+      text-shadow: 0 1px 0 rgba(255, 240, 208, 0.32);
+      transition: opacity 0.2s ease;
+    }
+    .letter-body p {
+      margin-bottom: 12px;
+      text-indent: 0;
+    }
+    .letter-body p:last-child { margin-bottom: 0; }
+
+    /* Буквица в каллиграфическом стиле */
+    .drop-cap {
+      font-family: "Great Vibes", "Bad Script", cursive;
+      font-style: normal;
+      font-weight: 400;
+      font-size: 2.85em;
+      line-height: 0.72;
+      float: left;
+      padding: 0.06em 0.14em 0 0;
+      margin-bottom: -0.06em;
+      color: var(--ink-wine);
+      text-shadow: 0 1px 0 rgba(255, 236, 196, 0.45);
+    }
+
+    /* Стиль 1: Перо (по умолчанию — живой курсивный почерк) */
+    .letter-body.font-pen {
+      font-family: "Bad Script", "Caveat", cursive;
+      font-size: clamp(0.98rem, 3.25vw, 1.11rem);
+      line-height: 1.72;
+      letter-spacing: 0.012em;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(1.72em - 1px),
+        rgba(78, 44, 18, 0.09) calc(1.72em - 1px),
+        rgba(78, 44, 18, 0.09) 1.72em
+      );
+      background-position: 0 0.18em;
+      padding-bottom: 4px;
+    }
+    .letter-body.font-pen p {
+      margin-bottom: 10px;
+    }
+
+    /* Стиль 2: Книжный (утончённый литературный курсив) */
+    .letter-body.font-book {
+      font-family: "Cormorant Infant", Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.13rem, 3.7vw, 1.28rem);
+      line-height: 1.56;
+      letter-spacing: 0.01em;
+    }
+
+    /* Стиль 3: Дневник (тёплый непринуждённый почерк) */
+    .letter-body.font-diary {
+      font-family: "Caveat", "Bad Script", cursive;
+      font-weight: 500;
+      font-size: clamp(1.26rem, 4.15vw, 1.44rem);
+      line-height: 1.44;
+      letter-spacing: 0.015em;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(1.44em - 1px),
+        rgba(78, 44, 18, 0.08) calc(1.44em - 1px),
+        rgba(78, 44, 18, 0.08) 1.44em
+      );
+      background-position: 0 0.14em;
+      padding-bottom: 4px;
+    }
+
+    .letter-sign {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(78, 46, 18, 0.30);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+    }
+    .sign-ornament {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      color: rgba(88, 52, 20, 0.56);
+      padding: 0 8px;
+      background: #cfab77;
+      border-radius: 999px;
+      line-height: 1;
     }
     .sign-text {
-      font-family: "Marck Script", "Caveat", cursive;
-      font-size: clamp(1.38rem, 4.6vw, 1.68rem);
-      color: #3a200e;
-      line-height: 1.15;
+      font-family: "Great Vibes", "Bad Script", cursive;
+      font-size: clamp(1.92rem, 6vw, 2.32rem);
+      color: #3f1d18;
+      line-height: 1.18;
+      letter-spacing: 0.02em;
     }
 
     .sign-heart {
       display: inline-block;
       color: #9e1b32;
-      font-size: 1.12em;
+      font-family: Georgia, serif;
+      font-size: 0.68em;
+      vertical-align: 0.16em;
       cursor: pointer;
       user-select: none;
-      margin-left: 4px;
-      transition: transform 0.18s ease, filter 0.18s ease;
-      filter: drop-shadow(0 1px 2px rgba(100, 12, 24, 0.35));
+      margin-left: 6px;
+      padding: 2px 5px;
+      transition: transform 0.18s ease, color 0.18s ease;
+      animation: heartBeat 2.5s infinite ease-in-out;
+      outline: none;
     }
-    .sign-heart:hover { transform: scale(1.2); }
-    .sign-heart.pop { animation: heartPop 0.42s cubic-bezier(0.22, 1.4, 0.36, 1); }
+    .sign-heart:hover { color: #c72848; transform: scale(1.18); }
+    .sign-heart.pop { animation: heartPop 0.45s cubic-bezier(0.22, 1.4, 0.36, 1); }
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.16); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.1); }
+      56% { transform: scale(1); }
+    }
     @keyframes heartPop {
       0% { transform: scale(1); }
-      40% { transform: scale(1.52); }
-      100% { transform: scale(1); }
+      40% { transform: scale(1.58) rotate(-8deg); }
+      72% { transform: scale(0.92) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
     }
 
-    .replay-btn {
-      font-family: "JetBrains Mono", Consolas, monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1px solid rgba(78, 46, 18, 0.38);
-      background: rgba(98, 60, 24, 0.12);
-      color: #3d2410;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.18s ease;
-    }
-    .replay-btn:hover { background: rgba(98, 60, 24, 0.24); transform: translateY(-1px); }
-
+    /* Полоса прокрутки с перетаскиванием */
     .paper-rail {
       position: absolute;
-      top: 28px;
-      bottom: 26px;
-      right: 10px;
-      width: 3px;
+      top: 26px;
+      bottom: 28px;
+      right: 9px;
+      width: 4px;
       border-radius: 999px;
-      background: rgba(78, 46, 18, 0.16);
+      background: rgba(78, 46, 18, 0.17);
       opacity: 0;
       transition: opacity 0.3s ease;
       pointer-events: none;
-      z-index: 3;
+      cursor: pointer;
+      z-index: 4;
+      touch-action: none;
     }
-    .paper-rail.show { opacity: 1; }
+    .paper-rail::before {
+      content: "";
+      position: absolute;
+      inset: 0 -10px;
+    }
+    .paper-rail.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
     .paper-rail-thumb {
       width: 100%;
       border-radius: 999px;
-      background: rgba(92, 52, 20, 0.58);
+      background: linear-gradient(180deg, rgba(108, 60, 24, 0.64), rgba(78, 40, 14, 0.78));
+      will-change: transform;
+      cursor: grab;
     }
+    .paper-rail-thumb:active { cursor: grabbing; }
+
     .scroll-hint {
       position: absolute;
-      bottom: 7px;
+      bottom: 6px;
       left: 50%;
       transform: translateX(-50%);
-      font-family: "Cormorant Garamond", Georgia, serif;
+      font-family: "Cormorant Infant", Georgia, serif;
       font-style: italic;
-      font-size: 0.8rem;
-      color: rgba(70, 40, 16, 0.78);
+      font-size: 0.84rem;
+      letter-spacing: 0.03em;
+      color: rgba(68, 38, 14, 0.84);
       opacity: 0;
       transition: opacity 0.35s ease;
       pointer-events: none;
-      z-index: 3;
+      cursor: pointer;
+      z-index: 4;
+      white-space: nowrap;
+      padding: 2px 10px;
+      user-select: none;
     }
-    .scroll-hint.show { opacity: 1; animation: hintFloat 1.8s ease-in-out infinite; }
+    .scroll-hint.show {
+      opacity: 1;
+      pointer-events: auto;
+      animation: hintFloat 1.8s ease-in-out infinite;
+    }
     @keyframes hintFloat {
       0%, 100% { transform: translate(-50%, 0); }
       50% { transform: translate(-50%, -3px); }
     }
+
+    /* Компактная панель под пергаментом: выбор почерка + повтор */
+    .letter-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      width: 100%;
+      z-index: 3;
+    }
+    .font-switcher {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(224, 184, 255, 0.24);
+      background: rgba(18, 8, 30, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+    }
+    .font-btn {
+      font-family: "Cormorant Infant", Georgia, serif;
+      font-style: italic;
+      font-size: 0.84rem;
+      letter-spacing: 0.02em;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: rgba(236, 212, 255, 0.72);
+      cursor: pointer;
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+    .font-btn:hover { color: #fff; }
+    .font-btn.active {
+      background: rgba(196, 118, 255, 0.28);
+      color: #fff3ff;
+      box-shadow: inset 0 0 0 1px rgba(232, 192, 255, 0.35);
+    }
+
+    .replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: "Cormorant Infant", Georgia, serif;
+      font-style: italic;
+      font-size: 0.88rem;
+      letter-spacing: 0.02em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(224, 184, 255, 0.28);
+      background: rgba(18, 8, 30, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #f2e2ff;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+    }
+    .replay-btn:hover { background: rgba(46, 20, 74, 0.82); border-color: rgba(236, 198, 255, 0.55); transform: translateY(-1px); }
+    .replay-btn:active { transform: scale(0.95); }
 
     #heartBurstLayer {
       position: fixed;
@@ -409,6 +650,7 @@
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     .envelope-overlay.hide {
       opacity: 0;
@@ -427,7 +669,7 @@
       height: calc(min(86vw, 338px) * 0.65);
       border-radius: 6px;
       perspective: 1100px;
-      filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.72));
+      filter: drop-shadow(0 28px 44px rgba(0, 0, 0, 0.72));
     }
 
     .env-back {
@@ -440,34 +682,43 @@
 
     .env-letter {
       position: absolute;
-      left: 7%; right: 7%;
+      left: 7%;
+      right: 7%;
       bottom: 8%;
       height: 82%;
       border-radius: 3px;
       background:
-        linear-gradient(135deg, rgba(255, 240, 206, 0.26) 0%, transparent 50%),
-        linear-gradient(180deg, #dfbe8f 0%, #c69c65 100%);
-      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(84, 48, 18, 0.3);
+        linear-gradient(135deg, rgba(255, 240, 206, 0.28) 0%, transparent 50%),
+        linear-gradient(180deg, #e2c295 0%, #c69c65 100%);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(84, 48, 18, 0.28);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 2px;
       z-index: 2;
       transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
     }
+    .env-letter::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(110, 70, 34, 0.24);
+      pointer-events: none;
+    }
     .env-letter-title {
-      font-family: "Marck Script", cursive;
-      font-size: 1.4rem;
-      color: #42240e;
+      font-family: "Great Vibes", "Bad Script", cursive;
+      font-size: 2.15rem;
+      line-height: 1.05;
+      color: #491d22;
+      text-shadow: 0 1px 0 rgba(255, 236, 202, 0.4);
     }
     .env-letter-sub {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-style: italic;
+      font-family: "Bad Script", cursive;
       font-size: 0.92rem;
       color: #5c3718;
     }
-    .envelope.open .env-letter { transform: translateY(-46%); }
+    .envelope.open .env-letter { transform: translateY(-48%); }
 
     .env-pocket {
       position: absolute;
@@ -499,6 +750,18 @@
       clip-path: polygon(0 100%, 50% 48%, 100% 100%);
       box-shadow: inset 0 -1px 0 rgba(255, 224, 190, 0.16);
       pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 12px;
+    }
+    .env-signature {
+      font-family: "Bad Script", cursive;
+      font-size: clamp(0.76rem, 2.5vw, 0.86rem);
+      color: rgba(246, 212, 166, 0.62);
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.48);
+      transform: rotate(-0.8deg);
     }
 
     .env-flap {
@@ -541,8 +804,10 @@
 
     .seal-glow {
       position: absolute;
-      left: 50%; top: 50%;
-      width: 118px; height: 118px;
+      left: 50%;
+      top: 50%;
+      width: 118px;
+      height: 118px;
       border-radius: 50%;
       transform: translate(-50%, -50%) scale(0.6);
       background: radial-gradient(circle, rgba(255, 196, 118, 0.62) 0%, rgba(196, 54, 78, 0.32) 45%, rgba(0, 0, 0, 0) 72%);
@@ -559,8 +824,10 @@
     }
     .seal-charge-ring {
       position: absolute;
-      left: 50%; top: 50%;
-      width: 96px; height: 96px;
+      left: 50%;
+      top: 50%;
+      width: 96px;
+      height: 96px;
       transform: translate(-50%, -50%) rotate(-90deg);
       opacity: 0;
       transition: opacity 0.2s ease;
@@ -599,7 +866,8 @@
     .seal-crack-svg {
       position: absolute;
       inset: 0;
-      width: 100%; height: 100%;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       opacity: 0;
       z-index: 9;
@@ -608,11 +876,11 @@
     .envelope.open .seal-crack-svg { opacity: 0 !important; }
 
     .envelope-hint {
-      font-family: "Cormorant Garamond", Georgia, serif;
+      font-family: "Cormorant Infant", Georgia, serif;
       font-style: italic;
-      font-size: 1.08rem;
+      font-size: 1.12rem;
       letter-spacing: 0.04em;
-      color: rgba(242, 214, 255, 0.82);
+      color: rgba(242, 214, 255, 0.86);
       text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
       transition: opacity 0.4s ease, color 0.3s ease, transform 0.3s ease;
     }
@@ -641,25 +909,38 @@
 
   <!-- Письмо на старом мятом пергаменте -->
   <div class="greeting-stage" id="greetingStage">
-    <div class="paper-sheet" id="paperSheet">
-      <div class="greeting-wrap" id="greeting">
-        <div class="letter-date">31 декабря</div>
-        <div class="letter-body">
-          <p>Любимая, с наступающим Новым годом!</p>
-          <p>Этот год подарил мне самое ценное — тебя, твою улыбку и ощущение, что рядом с тобой любой вечер становится теплее и светлее. Спасибо тебе за каждый наш разговор, смех и поддержку.</p>
-          <p>Пусть в новом году у тебя сбывается всё, о чём ты мечтаешь, а я всегда буду рядом, чтобы оберегать твоё счастье и радовать тебя так же, как ты радуешь меня каждый день.</p>
+    <div class="paper-holder">
+      <div class="paper-shadow" id="paperShadow" aria-hidden="true"></div>
+      <div class="paper-sheet" id="paperSheet">
+        <div class="paper-sheen" id="paperSheen" aria-hidden="true"></div>
+        <div class="greeting-wrap" id="greeting" tabindex="0">
+          <div class="letter-date" id="letterDate">31 декабря 2026</div>
+          <div class="letter-body font-pen" id="letterBody">
+            <p><span class="drop-cap">С</span> Новым годом, любимая. Честно, за этот год я ещё сильнее понял, как много ты для меня значишь. Понял, как ты мне дорога и важна, и что каждый день рядом с тобой для меня — отдельная краска, которая с каждым разом привносит всё больше цветов в мою жизнь.</p>
+            <p>Рядом с тобой даже сложный день становится понятнее — в твоём голосе, взгляде и мелочах есть своя тихая магия. Магия, способная вмиг успокоить меня, приручить, как верного питомца.</p>
+            <p>Хочу, чтобы в новом году у тебя было больше лёгкости, тишины внутри и сил на всё, что тебе дорого. Пусть мечты сбываются вовремя, а я всегда буду рядом и всегда буду любить тебя.</p>
+          </div>
+          <div class="letter-sign">
+            <span class="sign-ornament" aria-hidden="true">✦</span>
+            <div class="sign-text">Твой Ангелок<span class="sign-heart" id="signHeart" role="button" tabindex="0" aria-label="Нажми на сердечко">♥</span></div>
+          </div>
         </div>
-        <div class="letter-sign">
-          <div class="sign-text">Твой Ангелок<span class="sign-heart" id="signHeart" role="button" tabindex="0" aria-label="Нажми на сердечко">♥</span></div>
-          <button class="replay-btn" id="replayBtn" type="button">Ещё раз</button>
-        </div>
+        <div class="paper-rail" id="paperRail" aria-hidden="true"><div class="paper-rail-thumb" id="paperRailThumb"></div></div>
+        <div class="scroll-hint" id="scrollHint">листай ниже ↓</div>
       </div>
-      <div class="paper-rail" id="paperRail"><div class="paper-rail-thumb" id="paperRailThumb"></div></div>
-      <div class="scroll-hint" id="scrollHint">листай ниже ↓</div>
+    </div>
+
+    <div class="letter-toolbar">
+      <div class="font-switcher" id="fontSwitcher" role="group" aria-label="Выбор почерка">
+        <button class="font-btn active" type="button" data-font="pen">Перо</button>
+        <button class="font-btn" type="button" data-font="book">Книжный</button>
+        <button class="font-btn" type="button" data-font="diary">Дневник</button>
+      </div>
+      <button class="replay-btn" id="replayBtn" type="button">↻ Ещё раз</button>
     </div>
   </div>
 
-  <div id="heartBurstLayer"></div>
+  <div id="heartBurstLayer" aria-hidden="true"></div>
 
   <div class="code-box" id="codeBox">
     <div class="code-viewport">
@@ -677,7 +958,9 @@
           <div class="env-letter-sub">с теплом и любовью</div>
         </div>
         <div class="env-pocket"></div>
-        <div class="env-bottom"></div>
+        <div class="env-bottom">
+          <div class="env-signature">От любимого парня, Андрея</div>
+        </div>
         <div class="env-flap"><div class="env-flap-shape"></div></div>
 
         <div class="env-seal" id="envSeal">
@@ -700,8 +983,10 @@
             </defs>
             <path d="M50 5 C62 3, 74 9, 82 18 C91 28, 97 41, 94 55 C92 69, 83 82, 71 89 C58 96, 41 96, 28 89 C15 82, 7 69, 6 54 C5 39, 11 25, 21 16 C31 7, 40 6, 50 5 Z" fill="url(#waxGradL)" />
             <circle cx="50" cy="50" r="32" fill="none" stroke="rgba(255,190,190,0.28)" stroke-width="2.2" />
-            <circle cx="50" cy="50" r="28" fill="rgba(72,6,12,0.28)" stroke="rgba(40,2,6,0.45)" stroke-width="1.4" />
-            <text x="50" y="59" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="31" font-weight="600" fill="rgba(255,214,196,0.88)">А</text>
+            <circle cx="50" cy="50" r="28" fill="rgba(72,6,12,0.3)" stroke="rgba(40,2,6,0.48)" stroke-width="1.4" />
+            <text x="49.2" y="59.2" text-anchor="middle" font-family="Cormorant Infant, Georgia, serif" font-style="italic" font-size="33" font-weight="600" fill="rgba(34,2,6,0.62)">А</text>
+            <text x="50.7" y="60.4" text-anchor="middle" font-family="Cormorant Infant, Georgia, serif" font-style="italic" font-size="33" font-weight="600" fill="rgba(255,198,186,0.28)">А</text>
+            <text x="50" y="59.8" text-anchor="middle" font-family="Cormorant Infant, Georgia, serif" font-style="italic" font-size="33" font-weight="600" fill="rgba(255,214,196,0.78)">А</text>
           </svg>
 
           <!-- Правая половина печати -->
@@ -719,8 +1004,10 @@
             </defs>
             <path d="M50 5 C62 3, 74 9, 82 18 C91 28, 97 41, 94 55 C92 69, 83 82, 71 89 C58 96, 41 96, 28 89 C15 82, 7 69, 6 54 C5 39, 11 25, 21 16 C31 7, 40 6, 50 5 Z" fill="url(#waxGradR)" />
             <circle cx="50" cy="50" r="32" fill="none" stroke="rgba(255,190,190,0.28)" stroke-width="2.2" />
-            <circle cx="50" cy="50" r="28" fill="rgba(72,6,12,0.28)" stroke="rgba(40,2,6,0.45)" stroke-width="1.4" />
-            <text x="50" y="59" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="31" font-weight="600" fill="rgba(255,214,196,0.88)">А</text>
+            <circle cx="50" cy="50" r="28" fill="rgba(72,6,12,0.3)" stroke="rgba(40,2,6,0.48)" stroke-width="1.4" />
+            <text x="49.2" y="59.2" text-anchor="middle" font-family="Cormorant Infant, Georgia, serif" font-style="italic" font-size="33" font-weight="600" fill="rgba(34,2,6,0.62)">А</text>
+            <text x="50.7" y="60.4" text-anchor="middle" font-family="Cormorant Infant, Georgia, serif" font-style="italic" font-size="33" font-weight="600" fill="rgba(255,198,186,0.28)">А</text>
+            <text x="50" y="59.8" text-anchor="middle" font-family="Cormorant Infant, Georgia, serif" font-style="italic" font-size="33" font-weight="600" fill="rgba(255,214,196,0.78)">А</text>
             <g id="waxGlint"><ellipse cx="38" cy="28" rx="18" ry="9" fill="url(#waxGlintGrad)" transform="rotate(-28 38 28)" /></g>
           </svg>
 
@@ -755,14 +1042,18 @@
     const codeLinesEl = document.getElementById('codeLines');
 
     const greetingStageEl = document.getElementById('greetingStage');
+    const paperShadowEl = document.getElementById('paperShadow');
     const paperSheetEl = document.getElementById('paperSheet');
+    const paperSheenEl = document.getElementById('paperSheen');
     const greetingEl = document.getElementById('greeting');
+    const letterBodyEl = document.getElementById('letterBody');
     const paperRailEl = document.getElementById('paperRail');
     const paperRailThumbEl = document.getElementById('paperRailThumb');
     const scrollHintEl = document.getElementById('scrollHint');
     const signHeartEl = document.getElementById('signHeart');
     const heartBurstLayerEl = document.getElementById('heartBurstLayer');
     const replayBtn = document.getElementById('replayBtn');
+    const fontBtns = Array.from(document.querySelectorAll('.font-btn'));
 
     const soundBtn = document.getElementById('soundBtn');
     const soundIcon = document.getElementById('soundIcon');
@@ -787,6 +1078,38 @@
     const GLYPH_CHARS = ['Л', 'ю', 'б', 'и', 'м', 'а', 'я', '✦', '♥', '·'];
     const LOVE_CHARS = ['Л', 'Ю', 'Б', 'Л', 'Ю', 'Т', 'Е', 'Б', 'Я', '♥', '✦'];
     const UNIQUE_LOVE_CHARS = Array.from(new Set(LOVE_CHARS));
+
+    // Переключатель почерков с сохранением выбора
+    const FONT_CLASSES = { pen: 'font-pen', book: 'font-book', diary: 'font-diary' };
+    function applyLetterFont(mode, save) {
+      const safeMode = FONT_CLASSES[mode] ? mode : 'pen';
+      letterBodyEl.classList.remove('font-pen', 'font-book', 'font-diary');
+      letterBodyEl.classList.add(FONT_CLASSES[safeMode]);
+      for (let i = 0; i < fontBtns.length; i++) {
+        fontBtns[i].classList.toggle('active', fontBtns[i].dataset.font === safeMode);
+      }
+      if (save) {
+        try { localStorage.setItem('ny_letter_font', safeMode); } catch (e) {}
+      }
+      requestAnimationFrame(() => {
+        const maxScroll = Math.max(0, greetingEl.scrollHeight - greetingEl.clientHeight);
+        if (greetingEl.scrollTop > maxScroll) greetingEl.scrollTop = maxScroll;
+        scrollCurrent = greetingEl.scrollTop;
+        scrollTarget = greetingEl.scrollTop;
+        updateScrollUI();
+      });
+    }
+    try {
+      const savedFont = localStorage.getItem('ny_letter_font');
+      if (savedFont && FONT_CLASSES[savedFont]) applyLetterFont(savedFont, false);
+    } catch (e) {}
+    fontBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        vibrate(8);
+        applyLetterFont(btn.dataset.font, true);
+      });
+    });
 
     const CODE_TEXT = [
       `<span class="kw">def</span> <span class="fn">bloom_rose</span>(t, petals=<span class="num">34</span>):`,
@@ -862,6 +1185,7 @@
     }, { passive: true });
     window.addEventListener('touchmove', (e) => {
       if (!e.touches.length) return;
+      if (e.target && e.target.closest && e.target.closest('.greeting-wrap, .paper-rail')) return;
       const t = e.touches[0];
       targetPx = clampUnit((t.clientX / Math.max(1, window.innerWidth)) * 2 - 1);
       targetPy = clampUnit((t.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
@@ -889,7 +1213,7 @@
     const SPR_WAX_CRUMB   = makeRadialSprite(24, [[0, 'rgba(182,22,30,1)'], [0.55, 'rgba(110,8,14,0.75)'], [1, 'rgba(60,2,4,0)']]);
 
     const SPARK_COLORS = [[255,240,255], [234,168,255], [198,88,246], [158,58,224], [248,212,128]];
-    const SPARK_SPRITES = SPARK_COLORS.map(([r,g,b]) =>
+    const SPARK_SPRITES = SPARK_COLORS.map(([r, g, b]) =>
       makeRadialSprite(32, [[0, `rgba(${r},${g},${b},1)`], [0.35, `rgba(${r},${g},${b},0.45)`], [1, `rgba(${r},${g},${b},0)`]])
     );
 
@@ -919,50 +1243,160 @@
     }
     bakeFlyingGlyphSprites();
 
-    // Плавная прокрутка письма
-    let smoothTargetScroll = null, smoothRafId = null;
+    // Плавная прокрутка письма (независима от 60/90/120 Гц + нативный touch)
+    let scrollTarget = 0, scrollCurrent = 0, scrollRaf = 0, scrollLastNow = 0;
+    let scrollSmoothRate = 11.5;
+    let isScrolling = false, scrollingIdleTimer = null;
+    let isDraggingRail = false, railDragStartY = 0, railDragStartScroll = 0;
+    let cachedMaxThumbY = 0, cachedThumbH = 26;
+
+    function stopSmoothScroll() {
+      if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = 0; }
+    }
+
     function updateScrollUI() {
       const maxScroll = Math.max(0, greetingEl.scrollHeight - greetingEl.clientHeight);
-      const hasMore = maxScroll > 8;
-      const atBottom = greetingEl.scrollTop >= maxScroll - 10;
+      const hasMore = maxScroll > 6;
+      const top = greetingEl.scrollTop;
+      const atTop = top <= 6;
+      const atBottom = top >= maxScroll - 8;
+
       scrollHintEl.classList.toggle('show', hasMore && !atBottom);
       paperRailEl.classList.toggle('show', hasMore);
+      greetingEl.classList.toggle('has-top-fade', hasMore && !atTop);
+      greetingEl.classList.toggle('has-bottom-fade', hasMore && !atBottom);
+
       if (hasMore) {
         const railH = paperRailEl.clientHeight || 1;
         const ratio = greetingEl.clientHeight / greetingEl.scrollHeight;
-        const thumbH = Math.max(26, Math.round(railH * ratio));
-        const maxThumbY = Math.max(0, railH - thumbH);
-        const progress = greetingEl.scrollTop / maxScroll;
-        paperRailThumbEl.style.height = `${thumbH}px`;
-        paperRailThumbEl.style.transform = `translateY(${(progress * maxThumbY).toFixed(1)}px)`;
+        cachedThumbH = Math.max(26, Math.round(railH * ratio));
+        cachedMaxThumbY = Math.max(0, railH - cachedThumbH);
+        const progress = Math.max(0, Math.min(1, top / maxScroll));
+        paperRailThumbEl.style.height = `${cachedThumbH}px`;
+        paperRailThumbEl.style.transform = `translate3d(0, ${(progress * cachedMaxThumbY).toFixed(1)}px, 0)`;
       }
     }
-    function stepSmoothScroll() {
-      if (smoothTargetScroll === null) { smoothRafId = null; return; }
+
+    function markScrolling() {
+      isScrolling = true;
+      if (scrollingIdleTimer) clearTimeout(scrollingIdleTimer);
+      scrollingIdleTimer = setTimeout(() => { isScrolling = false; }, 160);
+    }
+
+    function stepSmoothScroll(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - scrollLastNow) / 1000));
+      scrollLastNow = now;
       const maxScroll = Math.max(0, greetingEl.scrollHeight - greetingEl.clientHeight);
-      smoothTargetScroll = Math.max(0, Math.min(maxScroll, smoothTargetScroll));
-      const diff = smoothTargetScroll - greetingEl.scrollTop;
-      if (Math.abs(diff) < 0.7) {
-        greetingEl.scrollTop = smoothTargetScroll;
-        smoothTargetScroll = null; smoothRafId = null;
+      scrollTarget = Math.max(0, Math.min(maxScroll, scrollTarget));
+      const diff = scrollTarget - scrollCurrent;
+
+      if (Math.abs(diff) < 0.35) {
+        scrollCurrent = scrollTarget;
+        greetingEl.scrollTop = scrollCurrent;
+        scrollRaf = 0;
         updateScrollUI();
         return;
       }
-      greetingEl.scrollTop += diff * 0.16;
-      smoothRafId = requestAnimationFrame(stepSmoothScroll);
+      const factor = 1 - Math.exp(-scrollSmoothRate * dt);
+      scrollCurrent += diff * factor;
+      greetingEl.scrollTop = scrollCurrent;
+      updateScrollUI();
+      scrollRaf = requestAnimationFrame(stepSmoothScroll);
     }
-    greetingEl.addEventListener('wheel', (e) => {
+
+    function glideScrollTo(targetPos, rate) {
       const maxScroll = Math.max(0, greetingEl.scrollHeight - greetingEl.clientHeight);
       if (maxScroll <= 0) return;
+      if (!scrollRaf) scrollCurrent = greetingEl.scrollTop;
+      scrollTarget = Math.max(0, Math.min(maxScroll, targetPos));
+      scrollSmoothRate = rate || 10.5;
+      markScrolling();
+      if (!scrollRaf) {
+        scrollLastNow = performance.now();
+        scrollRaf = requestAnimationFrame(stepSmoothScroll);
+      }
+    }
+
+    paperSheetEl.addEventListener('wheel', (e) => {
+      const maxScroll = Math.max(0, greetingEl.scrollHeight - greetingEl.clientHeight);
+      if (maxScroll <= 1) return;
       e.preventDefault();
-      const base = smoothTargetScroll === null ? greetingEl.scrollTop : smoothTargetScroll;
-      smoothTargetScroll = Math.max(0, Math.min(maxScroll, base + e.deltaY * 1.15));
-      if (!smoothRafId) smoothRafId = requestAnimationFrame(stepSmoothScroll);
+      let dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 30;
+      else if (e.deltaMode === 2) dy *= greetingEl.clientHeight * 0.85;
+      const base = scrollRaf ? scrollTarget : greetingEl.scrollTop;
+      const isTrackpad = e.deltaMode === 0 && Math.abs(dy) < 42;
+      glideScrollTo(base + dy, isTrackpad ? 18 : 10.5);
     }, { passive: false });
+
     greetingEl.addEventListener('scroll', () => {
-      if (!smoothRafId) smoothTargetScroll = null;
+      if (!scrollRaf && !isDraggingRail) {
+        scrollCurrent = greetingEl.scrollTop;
+        scrollTarget = scrollCurrent;
+      }
+      markScrolling();
       updateScrollUI();
     }, { passive: true });
+
+    scrollHintEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const base = scrollRaf ? scrollTarget : greetingEl.scrollTop;
+      glideScrollTo(base + greetingEl.clientHeight * 0.68, 8.5);
+    });
+
+    // Перетаскивание бегунка и клик по полосе прокрутки
+    paperRailEl.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const maxScroll = Math.max(0, greetingEl.scrollHeight - greetingEl.clientHeight);
+      if (maxScroll <= 0 || cachedMaxThumbY <= 0) return;
+      stopSmoothScroll();
+      if (e.target !== paperRailThumbEl) {
+        const railRect = paperRailEl.getBoundingClientRect();
+        const clickRatio = Math.max(0, Math.min(1, (e.clientY - railRect.top - cachedThumbH * 0.5) / cachedMaxThumbY));
+        greetingEl.scrollTop = clickRatio * maxScroll;
+        scrollCurrent = greetingEl.scrollTop;
+        scrollTarget = scrollCurrent;
+        updateScrollUI();
+      }
+      isDraggingRail = true;
+      railDragStartY = e.clientY;
+      railDragStartScroll = greetingEl.scrollTop;
+      try { paperRailEl.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    paperRailEl.addEventListener('pointermove', (e) => {
+      if (!isDraggingRail) return;
+      const maxScroll = Math.max(0, greetingEl.scrollHeight - greetingEl.clientHeight);
+      if (maxScroll <= 0 || cachedMaxThumbY <= 0) return;
+      const deltaY = e.clientY - railDragStartY;
+      greetingEl.scrollTop = Math.max(0, Math.min(maxScroll, railDragStartScroll + (deltaY / cachedMaxThumbY) * maxScroll));
+      scrollCurrent = greetingEl.scrollTop;
+      scrollTarget = scrollCurrent;
+      markScrolling();
+      updateScrollUI();
+    });
+    function endRailDrag(e) {
+      if (!isDraggingRail) return;
+      isDraggingRail = false;
+      try { paperRailEl.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+    paperRailEl.addEventListener('pointerup', endRailDrag);
+    paperRailEl.addEventListener('pointercancel', endRailDrag);
+
+    // Клавиатурная прокрутка на ПК
+    window.addEventListener('keydown', (e) => {
+      if (!greetingStageEl.classList.contains('visible')) return;
+      if (e.target && e.target.closest && e.target.closest('button, [role="button"]')) return;
+      const maxScroll = Math.max(0, greetingEl.scrollHeight - greetingEl.clientHeight);
+      if (maxScroll <= 1) return;
+      const base = scrollRaf ? scrollTarget : greetingEl.scrollTop;
+      if (e.key === 'ArrowDown') { e.preventDefault(); glideScrollTo(base + 68, 12); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); glideScrollTo(base - 68, 12); }
+      else if (e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); glideScrollTo(base + greetingEl.clientHeight * 0.78, 9); }
+      else if (e.key === 'PageUp') { e.preventDefault(); glideScrollTo(base - greetingEl.clientHeight * 0.78, 9); }
+      else if (e.key === 'Home') { e.preventDefault(); glideScrollTo(0, 8.5); }
+      else if (e.key === 'End') { e.preventDefault(); glideScrollTo(maxScroll, 8.5); }
+    });
 
     // Звуковой движок
     let audioCtx = null, masterGain = null, musicBus = null, ambienceBus = null;
@@ -1111,6 +1545,7 @@
       const crackBp = ctxA.createBiquadFilter(); crackBp.type = 'bandpass'; crackBp.frequency.value = 1750; crackBp.Q.value = 2.2;
       const crackGain = ctxA.createGain(); crackGain.gain.setValueAtTime(0.28, now); crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
       crack.connect(crackBp); crackBp.connect(crackGain); crackGain.connect(masterGain);
+      crack.onended = () => { try { crack.disconnect(); crackBp.disconnect(); crackGain.disconnect(); } catch (e) {} };
       crack.start(now);
 
       const len = Math.floor(ctxA.sampleRate * 0.52);
@@ -1127,6 +1562,7 @@
       bp.frequency.setValueAtTime(820, now + 0.04); bp.frequency.exponentialRampToValueAtTime(2400, now + 0.52); bp.Q.value = 1.2;
       const nGain = ctxA.createGain(); nGain.gain.setValueAtTime(0.17, now + 0.04); nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
       noise.connect(bp); bp.connect(nGain); nGain.connect(masterGain);
+      noise.onended = () => { try { noise.disconnect(); bp.disconnect(); nGain.disconnect(); } catch (e) {} };
       noise.start(now + 0.04);
 
       [72, 76, 81, 84].forEach((m, idx) => scheduleTone(m, now + 0.24 + idx * 0.11, 2.0, 0.075, 'sine', true));
@@ -1140,8 +1576,14 @@
       const g = audioCtx.createGain(); g.gain.setValueAtTime(0.0001, now);
       g.gain.exponentialRampToValueAtTime(0.15, now + 1.15); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.48);
       lp.connect(g); g.connect(masterGain);
-      [261.63, 329.63, 440.0].forEach((f) => {
+      const freqs = [261.63, 329.63, 440.0];
+      let done = 0;
+      freqs.forEach((f) => {
         const o = audioCtx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f, now);
+        o.onended = () => {
+          try { o.disconnect(); } catch (e) {}
+          if (++done === freqs.length) try { lp.disconnect(); g.disconnect(); } catch (e) {}
+        };
         o.connect(lp); o.start(now); o.stop(now + 1.56);
       });
     }
@@ -1475,7 +1917,7 @@
       }, 1020);
     }
 
-    // 3D ASCII-роза
+    // 3D ASCII-роза с предвычисленными таблицами (высокий FPS на смартфонах)
     const GCOLS = 140, GROWS = 136, GTOTAL = GCOLS * GROWS, TILE = 6;
     const BUF_W = GCOLS * TILE, BUF_H = GROWS * TILE;
     const isLittleEndian = new Uint8Array(new Uint32Array([0x0a0b0c0d]).buffer)[0] === 0x0d;
@@ -1536,24 +1978,76 @@
       lutR[v] = r; lutG[v] = g; lutB[v] = b;
     }
 
+    // Таблица rim-освещения вместо Math.pow в каждом пикселе розы
+    const rimLUT = new Float32Array(257);
+    for (let i = 0; i <= 256; i++) rimLUT[i] = Math.pow(i / 256, 1.8) * 0.44;
+
     const GOLDEN_ANGLE = 2.399963229728653, PETAL_COUNT = 34, PETALS = [];
     for (let i = 0; i < PETAL_COUNT; i++) {
       const p = i / (PETAL_COUNT - 1);
+      const nu = isLowSpec ? (i < 8 ? 19 : (i < 22 ? 27 : 36)) : (i < 8 ? 22 : (i < 22 ? 32 : 44));
+      const nv = isLowSpec ? (i < 8 ? 19 : (i < 22 ? 27 : 35)) : (i < 8 ? 22 : (i < 22 ? 32 : 42));
+      const len = 0.24 + 0.78 * Math.pow(p, 0.90);
+      const halfArc = 0.95 - 0.29 * Math.pow(p, 0.65);
+      const layerAO = 0.56 + 0.44 * Math.min(1, p / 0.28);
+      const waveSeedA = i * 2.13, waveSeedB = i * 1.37;
+
+      const uWProf = new Float32Array(nu);
+      const uLipBase = new Float32Array(nu);
+      const uTwist = new Float32Array(nu);
+      const uSinPi = new Float32Array(nu);
+      const uSqLen = new Float32Array(nu);
+      const uAO = new Float32Array(nu);
+      const uTopRim = new Float32Array(nu);
+      const uSoftRim = new Float32Array(nu);
+      const uSideU = new Float32Array(nu);
+      const uTuckBase = new Float32Array(nu);
+      const uAngPow = new Float32Array(nu);
+
+      for (let iu = 0; iu < nu; iu++) {
+        const u = iu / (nu - 1);
+        uWProf[iu] = Math.pow(Math.max(0, Math.sin(Math.PI * (1 - Math.pow(Math.max(0, 1 - u), 0.72)))), 0.68) * halfArc;
+        const lip = u > 0.48 ? Math.pow((u - 0.48) / 0.52, 1.55) : 0;
+        uLipBase[iu] = lip * len;
+        uTwist[iu] = 0.22 * (1 - 0.45 * p) * u;
+        uSinPi[iu] = Math.sin(u * Math.PI) * -0.022 * len;
+        uSqLen[iu] = u * u * len;
+        uAO[iu] = (0.07 + 0.93 * Math.pow(u, 0.85)) * layerAO;
+        uTopRim[iu] = Math.pow(u, 6.2) * 0.66;
+        uSoftRim[iu] = Math.pow(u, 2.8) * 0.22;
+        uSideU[iu] = Math.pow(u, 0.7);
+        uTuckBase[iu] = (0.036 + 0.022 * p) * len * (0.25 + 0.75 * u);
+        if (iu > 0) uAngPow[iu] = Math.pow((iu - 0.5) / (nu - 1), 1.35);
+      }
+
+      const vVal = new Float32Array(nv);
+      const vSq = new Float32Array(nv);
+      const vLipArch = new Float32Array(nv);
+      const vWave = new Float32Array(nv);
+      const vSideRimBase = new Float32Array(nv);
+
+      for (let iv = 0; iv < nv; iv++) {
+        const v = (iv / (nv - 1)) * 2 - 1;
+        vVal[iv] = v;
+        vSq[iv] = v * v;
+        vLipArch[iv] = Math.max(0, 1 - 0.62 * v * v);
+        vWave[iv] = Math.sin(v * Math.PI * 1.65 + waveSeedA) * 0.017 + Math.cos(v * Math.PI * 2.7 - waveSeedB) * 0.009;
+        vSideRimBase[iv] = Math.pow(Math.abs(v), 4.6) * 0.34;
+      }
+
       PETALS.push({
-        i, p,
-        nu: i < 8 ? 22 : (i < 22 ? 32 : 44),
-        nv: i < 8 ? 22 : (i < 22 ? 32 : 42),
-        theta: i * GOLDEN_ANGLE,
+        i, p, nu, nv, theta: i * GOLDEN_ANGLE,
         r0: 0.048 + 0.23 * Math.pow(p, 1.35),
         z0: 0.08 * (1 - p) - 0.10 * p,
-        len: 0.24 + 0.78 * Math.pow(p, 0.90),
-        halfArc: 0.95 - 0.29 * Math.pow(p, 0.65),
+        len, ds: len / (nu - 1),
+        rLipCoef: 0.11 + 0.08 * p,
+        zLipCoef: -(0.045 + 0.055 * p),
         tiltClosed: 0.05 + 0.34 * p,
         tiltOpen: 0.14 + 1.10 * Math.pow(p, 1.12),
         curlClosed: 0.04 + 0.18 * p,
         curlOpen: 0.34 + 0.62 * Math.pow(p, 0.85),
-        layerAO: 0.56 + 0.44 * Math.min(1, p / 0.28),
-        waveSeedA: i * 2.13, waveSeedB: i * 1.37
+        uWProf, uLipBase, uTwist, uSinPi, uSqLen, uAO, uTopRim, uSoftRim, uSideU, uTuckBase, uAngPow,
+        vVal, vSq, vLipArch, vWave, vSideRimBase
       });
     }
 
@@ -1609,7 +2103,7 @@
     }
 
     function initAmbient() {
-      const nBB = isLowSpec ? 9 : 12, nSB = isLowSpec ? 34 : 44, nBF = isLowSpec ? 5 : 6, nSF = isLowSpec ? 9 : 12;
+      const nBB = isLowSpec ? 9 : 12, nSB = isLowSpec ? 32 : 44, nBF = isLowSpec ? 5 : 6, nSF = isLowSpec ? 8 : 12;
       bokehPetalsBack.length = 0;
       for (let i = 0; i < nBB; i++) bokehPetalsBack.push({ x: Math.random()*W, y: Math.random()*H, rx: Math.random()*15+7, ry: Math.random()*6.5+3.5, rot: Math.random()*Math.PI, speedY: Math.random()*0.24+0.08, drift: (Math.random()-0.5)*0.22, phase: Math.random()*Math.PI*2, alpha: Math.random()*0.22+0.08 });
       snowflakesBack.length = 0;
@@ -1628,16 +2122,23 @@
 
     function layoutRose() {
       const topRect = topAreaEl.getBoundingClientRect();
+      const topBottom = topRect.bottom > 40 ? topRect.bottom : 84;
+      const dimmedBottom = H - (isMobile ? 74 : 76);
       const codeRect = codeBoxEl.getBoundingClientRect();
-      const rawGap = codeRect.top - topRect.bottom;
+      const fullTop = codeRect.height > 80 ? codeRect.top : H - 134;
+      const rawGap = fullTop - topBottom;
       const availH = rawGap > 160 ? rawGap : Math.max(220, H - 220);
-      gapCenterY = rawGap > 160 ? (topRect.bottom + codeRect.top) * 0.5 : H * 0.44;
-      roseBoxW = Math.min(W * 0.985, availH * 1.04 * (GCOLS / GROWS));
+      gapCenterY = rawGap > 160 ? (topBottom + fullTop) * 0.5 : H * 0.44;
+
+      roseBoxW = Math.min(W * 0.96, availH * 1.04 * (GCOLS / GROWS));
       roseBoxH = roseBoxW * (GROWS / GCOLS);
       roseX0 = (W - roseBoxW) * 0.5;
       roseY0 = gapCenterY - roseBoxH * 0.5;
-      greetingStageEl.style.top = `${gapCenterY}px`;
-      greetingEl.style.maxHeight = `${Math.max(150, Math.min(availH - 76, H * 0.58))}px`;
+
+      const stageGap = dimmedBottom - topBottom;
+      const stageCenterY = (topBottom + dimmedBottom) * 0.5;
+      greetingStageEl.style.top = `${stageCenterY}px`;
+      greetingEl.style.maxHeight = `${Math.max(150, Math.min(stageGap - 118, H * 0.54))}px`;
     }
 
     function resize() {
@@ -1680,6 +2181,7 @@
       if (document.hidden) {
         if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
         stopHoldAudio(true);
+        stopSmoothScroll();
         if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
       } else {
         startLoop();
@@ -1690,11 +2192,15 @@
     function replayAnimation() {
       vibrate(12);
       if (!isMuted && audioCtx && audioCtx.state === 'running') scheduleTone(76, audioCtx.currentTime, 1.4, 0.06, 'sine', true);
-      smoothTargetScroll = null;
+      stopSmoothScroll();
       greetingStageEl.classList.remove('visible');
       paperSheetEl.style.transform = '';
+      paperShadowEl.style.transform = '';
+      paperSheenEl.style.transform = '';
       codeBoxEl.classList.remove('dimmed', 'expanded');
       greetingEl.scrollTop = 0;
+      scrollCurrent = 0; scrollTarget = 0;
+      updateScrollUI();
       titleCursorEl.classList.remove('hidden');
       vortexStartX = W * 0.5; vortexStartY = H * 0.72;
       dissolvedSnapshot = false; dissolveDone = false;
@@ -1706,7 +2212,7 @@
     }
     replayBtn.addEventListener('click', (e) => { e.stopPropagation(); replayAnimation(); });
     window.addEventListener('pointerdown', (e) => {
-      if (!started || e.target.closest('.greeting-wrap, .code-box, .envelope-overlay, .sound-btn, .replay-btn')) return;
+      if (!started || (e.target && e.target.closest && e.target.closest('.paper-sheet, .letter-toolbar, .code-box, .envelope-overlay, .sound-btn'))) return;
       spawnTapSparks(e.clientX, e.clientY);
     });
 
@@ -1795,25 +2301,31 @@
       }
     }
 
-    // 3D-параллакс и блик света на финальном листке пергамента
+    // 3D-параллакс, тень и GPU-блик без перерисовки текстуры бумаги
     function updatePaperLight(now) {
       if (!greetingStageEl.classList.contains('visible')) return;
-
       curPx += (targetPx - curPx) * 0.065;
       curPy += (targetPy - curPy) * 0.065;
 
-      paperSheetEl.style.setProperty('--sheen-x', `${(50 + Math.sin(now * 0.00055) * 26 + curPx * 20).toFixed(1)}%`);
-      paperSheetEl.style.setProperty('--sheen-y', `${(38 + Math.cos(now * 0.00043) * 22 + curPy * 18).toFixed(1)}%`);
-
-      const idleY = Math.sin(now * 0.0011) * 2.6;
-      const idleRot = Math.cos(now * 0.00085) * 0.45;
-      const rx = (-curPy * 5.2).toFixed(2);
-      const ry = (curPx * 6.4 + idleRot).toFixed(2);
-      const tx = (curPx * 5.5).toFixed(2);
-      const ty = (curPy * 3.8 + idleY).toFixed(2);
+      const damp = isScrolling ? 0.35 : 1.0;
+      const idleY = Math.sin(now * 0.0011) * 2.4 * damp;
+      const idleRot = Math.cos(now * 0.00085) * 0.4 * damp;
+      const rx = (-curPy * 4.8 * damp).toFixed(2);
+      const ry = (curPx * 6.0 * damp + idleRot).toFixed(2);
+      const tx = (curPx * 5.0 * damp).toFixed(2);
+      const ty = (curPy * 3.4 * damp + idleY).toFixed(2);
 
       paperSheetEl.style.transform =
         `perspective(950px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0)`;
+
+      // Тень слегка смещается в противоположную сторону для объёма
+      paperShadowEl.style.transform =
+        `translate3d(${(-curPx * 6.5 * damp).toFixed(1)}px, ${(-curPy * 4.5 * damp + idleY * 0.4).toFixed(1)}px, 0)`;
+
+      // Блик двигается отдельным слоем transform вместо пересчёта градиентов
+      const sheenX = (Math.sin(now * 0.00055) * 14 + curPx * 13).toFixed(2);
+      const sheenY = (Math.cos(now * 0.00043) * 12 + curPy * 11).toFixed(2);
+      paperSheenEl.style.transform = `translate3d(${sheenX}%, ${sheenY}%, 0)`;
     }
 
     function drawRoseBackdrop(strength, pulseExtra) {
@@ -1852,85 +2364,92 @@
       const pitch = opts && opts.pitch !== undefined ? opts.pitch : (0.34 + 0.16 * (0.5 - 0.5 * Math.cos(t * 0.48)) + 0.04 * Math.sin(t * 0.72));
       const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
 
-      const lLen = Math.hypot(-0.45, -0.58, 0.68);
-      const lx = -0.45 / lLen, ly = -0.58 / lLen, lz = 0.68 / lLen;
+      const lx = -0.45 / 1.0006497888872, ly = -0.58 / 1.0006497888872, lz = 0.68 / 1.0006497888872;
       const invScaleToGrid = (GCOLS * 0.5) / 1.38;
+      const gridScale = popScale * invScaleToGrid;
       const cxGrid = GCOLS * 0.5, cyGrid = GROWS * 0.51;
 
       for (let pi = 0; pi < PETAL_COUNT; pi++) {
         const P = PETALS[pi];
-        const { p, nu, nv, len, r0, z0, halfArc, layerAO, waveSeedA, waveSeedB } = P;
+        const { p, nu, nv, r0, z0, ds, rLipCoef, zLipCoef, theta } = P;
+        const { uWProf, uLipBase, uTwist, uSinPi, uSqLen, uAO, uTopRim, uSoftRim, uSideU, uTuckBase, uAngPow } = P;
+        const { vVal, vSq, vLipArch, vWave, vSideRimBase } = P;
+
         const bLocalRaw = bloom * 1.16 - 0.16 * (1 - p);
         const bLocal = bLocalRaw <= 0 ? 0 : (bLocalRaw >= 1 ? 1 : bLocalRaw * bLocalRaw * (3 - 2 * bLocalRaw));
         const tilt = P.tiltClosed + (P.tiltOpen - P.tiltClosed) * bLocal;
         const curl = P.curlClosed + (P.curlOpen - P.curlClosed) * bLocal;
-        const ds = len / (nu - 1);
+        const lipBloomFactor = 0.25 + 0.75 * bLocal;
 
         spineR[0] = r0; spineZ[0] = z0;
         for (let iu = 1; iu < nu; iu++) {
-          const uMid = (iu - 0.5) / (nu - 1);
-          const ang = tilt + curl * Math.pow(uMid, 1.35);
+          const ang = tilt + curl * uAngPow[iu];
           spineR[iu] = spineR[iu - 1] + Math.sin(ang) * ds;
           spineZ[iu] = spineZ[iu - 1] + Math.cos(ang) * ds;
         }
 
         for (let iu = 0; iu < nu; iu++) {
-          const u = iu / (nu - 1);
-          const wProf = Math.pow(Math.max(0, Math.sin(Math.PI * (1 - Math.pow(Math.max(0, 1 - u), 0.72)))), 0.68);
           const sBase = spineR[iu], zBase = spineZ[iu];
-          const lip = u > 0.48 ? Math.pow((u - 0.48) / 0.52, 1.55) : 0;
-          const lipScale = lip * len * (0.25 + 0.75 * bLocal);
-          const uTwist = 0.22 * (1 - 0.45 * p) * u;
-          const sinPiU = Math.sin(u * Math.PI), uSqLen = u * u * len, rowOff = iu * nv;
+          const wArc = uWProf[iu];
+          const lipScale = uLipBase[iu] * lipBloomFactor;
+          const tw = theta + uTwist[iu];
+          const cupCoef = uSinPi[iu];
+          const sqLen = uSqLen[iu];
+          const tkBase = uTuckBase[iu];
+          const rLC = lipScale * rLipCoef;
+          const zLC = lipScale * zLipCoef;
+          const rowOff = iu * nv;
 
           for (let iv = 0; iv < nv; iv++) {
-            const v = (iv / (nv - 1)) * 2 - 1, vv = v * v;
-            const phi = P.theta + v * halfArc * wProf + uTwist;
-            const tuck = v * (0.036 + 0.022 * p) * len * (0.25 + 0.75 * u);
-            const lipArch = Math.max(0, 1 - 0.62 * vv);
-            const rLip = lipScale * (0.11 + 0.08 * p) * lipArch;
-            const zLip = -lipScale * (0.045 + 0.055 * p) * (0.55 + 0.45 * lipArch);
-            const wave = (Math.sin(v * Math.PI * 1.65 + waveSeedA) * 0.017 + Math.cos(v * Math.PI * 2.7 - waveSeedB) * 0.009) * uSqLen;
-            const rF = Math.max(0.012, sBase + tuck + rLip + wave - 0.022 * vv * len * sinPiU);
+            const v = vVal[iv];
+            const phi = tw + v * wArc;
+            const arch = vLipArch[iv];
+            const wave = vWave[iv] * sqLen;
+            let rF = sBase + v * tkBase + rLC * arch + wave + cupCoef * vSq[iv];
+            if (rF < 0.012) rF = 0.012;
             const idx = rowOff + iv;
-            pxArr[idx] = rF * Math.cos(phi); pyArr[idx] = rF * Math.sin(phi); pzArr[idx] = zBase + zLip + wave * 0.42;
+            pxArr[idx] = rF * Math.cos(phi);
+            pyArr[idx] = rF * Math.sin(phi);
+            pzArr[idx] = zBase + zLC * (0.55 + 0.45 * arch) + wave * 0.42;
           }
         }
 
         for (let iu = 0; iu < nu; iu++) {
-          const u = iu / (nu - 1);
           const iu0 = iu > 0 ? iu - 1 : 0, iu1 = iu < nu - 1 ? iu + 1 : nu - 1;
-          const ao = (0.07 + 0.93 * Math.pow(u, 0.85)) * layerAO;
-          const topRim = Math.pow(u, 6.2) * 0.66, softRim = Math.pow(u, 2.8) * 0.22, sideU = Math.pow(u, 0.7);
+          const ao = uAO[iu], topRim = uTopRim[iu], softRim = uSoftRim[iu], sideU = uSideU[iu];
           const rowOff = iu * nv;
+          const row0 = iu0 * nv, row1 = iu1 * nv;
 
           for (let iv = 0; iv < nv; iv++) {
-            const v = (iv / (nv - 1)) * 2 - 1;
             const iv0 = iv > 0 ? iv - 1 : 0, iv1 = iv < nv - 1 ? iv + 1 : nv - 1;
             const pIdx = rowOff + iv;
             const fx = pxArr[pIdx], fy = pyArr[pIdx], fz = pzArr[pIdx] - 0.12;
             const rx = fx * cosY - fy * sinY, ry = fx * sinY + fy * cosY;
             const sy = ry * cosP - fz * sinP, camZ = ry * sinP + fz * cosP;
-            const persp = 3.8 / (3.8 - camZ * 0.58);
-            const sxG = Math.floor(cxGrid + rx * persp * popScale * invScaleToGrid);
-            const syG = Math.floor(cyGrid + sy * persp * popScale * invScaleToGrid);
+            const persp = 3.8 / (3.8 - camZ * 0.58) * gridScale;
+            const sxG = (cxGrid + rx * persp) | 0;
+            const syG = (cyGrid + sy * persp) | 0;
             if (sxG < 0 || sxG >= GCOLS || syG < 0 || syG >= GROWS) continue;
             const gIdx = syG * GCOLS + sxG;
             if (camZ <= zbuf[gIdx]) continue;
             zbuf[gIdx] = camZ; fillMask[gIdx] = 1;
 
-            const a0 = iu0 * nv + iv, a1 = iu1 * nv + iv, b0 = rowOff + iv0, b1 = rowOff + iv1;
+            const a0 = row0 + iv, a1 = row1 + iv, b0 = rowOff + iv0, b1 = rowOff + iv1;
             const dux = pxArr[a1] - pxArr[a0], duy = pyArr[a1] - pyArr[a0], duz = pzArr[a1] - pzArr[a0];
             const dvx = pxArr[b1] - pxArr[b0], dvy = pyArr[b1] - pyArr[b0], dvz = pzArr[b1] - pzArr[b0];
             const nx = duy * dvz - duz * dvy, ny = duz * dvx - dux * dvz, nz = dux * dvy - duy * dvx;
             const rnx = nx * cosY - ny * sinY, rny = nx * sinY + ny * cosY;
             let vnx = rnx, vny = rny * cosP - nz * sinP, vnz = rny * sinP + nz * cosP;
-            const nLen = Math.sqrt(vnx * vnx + vny * vny + vnz * vnz);
-            if (nLen > 1e-6) { const invN = 1 / nLen; vnx *= invN; vny *= invN; vnz *= invN; if (vnz < 0) { vnx = -vnx; vny = -vny; vnz = -vnz; } }
-            else { vnx = 0; vny = 0; vnz = 1; }
+            const nLenSq = vnx * vnx + vny * vny + vnz * vnz;
+            if (nLenSq > 1e-12) {
+              const invN = 1 / Math.sqrt(nLenSq);
+              vnx *= invN; vny *= invN; vnz *= invN;
+              if (vnz < 0) { vnx = -vnx; vny = -vny; vnz = -vnz; }
+            } else { vnx = 0; vny = 0; vnz = 1; }
 
             const dotNL = vnx * lx + vny * ly + vnz * lz;
-            let bright = (0.06 + 0.68 * (dotNL > 0 ? dotNL : 0) + Math.pow(Math.max(0, 1 - vnz), 1.8) * 0.44) * ao + topRim + softRim + Math.pow(Math.abs(v), 4.6) * 0.34 * sideU;
+            const rimIdx = vnz < 1 ? (((1 - vnz) * 256) | 0) : 0;
+            let bright = (0.06 + 0.68 * (dotNL > 0 ? dotNL : 0) + rimLUT[rimIdx > 256 ? 256 : rimIdx]) * ao + topRim + softRim + vSideRimBase[iv] * sideU;
             if (bright > 1) bright = 1;
             const li = (bright * 255) | 0;
             rBuf[gIdx] = lutR[li]; gBuf[gIdx] = lutG[li]; bBuf[gIdx] = lutB[li]; brBuf[gIdx] = bright;
@@ -1944,16 +2463,16 @@
           const st = STAMENS[i];
           const rx = st.x * cosY - st.y * sinY, ry = st.x * sinY + st.y * cosY, fz = st.z - 0.12;
           const sy = ry * cosP - fz * sinP, camZ = ry * sinP + fz * cosP + 0.025;
-          const persp = 3.8 / (3.8 - camZ * 0.58);
-          const sxG = Math.floor(cxGrid + rx * persp * popScale * invScaleToGrid);
-          const syG = Math.floor(cyGrid + sy * persp * popScale * invScaleToGrid);
+          const persp = 3.8 / (3.8 - camZ * 0.58) * gridScale;
+          const sxG = (cxGrid + rx * persp) | 0;
+          const syG = (cyGrid + sy * persp) | 0;
           if (sxG >= 0 && sxG < GCOLS && syG >= 0 && syG < GROWS) {
             const gIdx = syG * GCOLS + sxG;
             if (camZ > zbuf[gIdx] - 0.06) {
               zbuf[gIdx] = camZ; fillMask[gIdx] = 1;
-              rBuf[gIdx] = Math.round(230 + 25 * st.bright * sVis);
-              gBuf[gIdx] = Math.round(176 + 56 * st.bright * sVis);
-              bBuf[gIdx] = Math.round(58 + 75 * st.bright * sVis);
+              rBuf[gIdx] = (230 + 25 * st.bright * sVis) | 0;
+              gBuf[gIdx] = (176 + 56 * st.bright * sVis) | 0;
+              bBuf[gIdx] = (58 + 75 * st.bright * sVis) | 0;
               brBuf[gIdx] = 0.96;
             }
           }
@@ -1993,13 +2512,13 @@
           if (!fillMask[gIdx]) continue;
           const rr = rBuf[gIdx], gg = gBuf[gIdx], bb = bBuf[gIdx], br = brBuf[gIdx];
           const rimFill = br > 0.72 ? ((br - 0.72) / 0.28) * 0.56 : 0;
-          const alphaScale = fadeIn * (0.62 + 0.38 * br);
+          const alphaScale = fadeIn * (0.62 + 0.38 * br) * 255;
           const mask = glyphMasks[(sx + sy * 3) % nGlyphs], baseX = sx * TILE;
           for (let py = 0; py < TILE; py++) {
             const pRow = (baseY + py) * BUF_W + baseX, mRow = py * TILE;
             for (let px = 0; px < TILE; px++) {
               let m = mask[mRow + px] + rimFill; if (m > 1) m = 1;
-              const a = (m * alphaScale * 255) | 0;
+              const a = (m * alphaScale) | 0;
               if (a <= 4) continue;
               const dst = pRow + px;
               if (isLittleEndian) rosePix32[dst] = (a << 24) | (bb << 16) | (gg << 8) | rr;
@@ -2024,318 +2543,4 @@
       ctx.globalAlpha = 0.36 * glowStrength * a; ctx.drawImage(glowMid, x, y, w, h);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.drawImage(roseCanvas, x, y, w, h);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.14 * glowStrength * a; ctx.drawImage(glowMid, x, y, w, h);
-      ctx.restore();
-    }
-
-    // 3D-вихрь сборки
-    let vCount = 0, vTxNorm, vTyNorm, vSwirlAmp, vTurns, vDelay, vDur, vR, vG, vB, vSize, vStartAng, vStartOffX, vGlyphs = [];
-    function prepareVortexSnapshot() {
-      if (vortexReady) return;
-      buildRoseFrame(2.35, { fadeIn: 1.0 });
-      const dropChance = isLowSpec ? 0.70 : 0.62, indices = [];
-      for (let sy = 0; sy < GROWS; sy++) {
-        const rowOff = sy * GCOLS;
-        for (let sx = 0; sx < GCOLS; sx++) {
-          const gIdx = rowOff + sx;
-          if (fillMask[gIdx] && brBuf[gIdx] >= 0.08 && Math.random() >= dropChance) indices.push(gIdx);
-        }
-      }
-      vCount = indices.length;
-      vTxNorm = new Float32Array(vCount); vTyNorm = new Float32Array(vCount); vSwirlAmp = new Float32Array(vCount);
-      vTurns = new Float32Array(vCount); vDelay = new Float32Array(vCount); vDur = new Float32Array(vCount);
-      vR = new Uint8Array(vCount); vG = new Uint8Array(vCount); vB = new Uint8Array(vCount);
-      vSize = new Uint8Array(vCount); vStartAng = new Float32Array(vCount); vStartOffX = new Float32Array(vCount);
-      for (let i = 0; i < vCount; i++) {
-        const gIdx = indices[i], sx = gIdx % GCOLS, sy = (gIdx / GCOLS) | 0;
-        const nx = sx / GCOLS, ny = sy / GROWS, dist = Math.hypot(nx - 0.5, ny - 0.5);
-        vTxNorm[i] = nx; vTyNorm[i] = ny;
-        vSwirlAmp[i] = 0.24 + dist * 0.68 + Math.random() * 0.22;
-        vTurns[i] = 1.0 + Math.random() * 1.45;
-        vDelay[i] = Math.min(0.68, dist * 0.72 + Math.random() * 0.24);
-        vDur[i] = 1.18 + Math.random() * 0.64;
-        vR[i] = rBuf[gIdx]; vG[i] = gBuf[gIdx]; vB[i] = bBuf[gIdx];
-        vSize[i] = brBuf[gIdx] > 0.76 ? 2 : 1;
-        vStartAng[i] = Math.atan2(ny - 0.5, nx - 0.5);
-        vStartOffX[i] = (Math.random() - 0.5) * 0.34;
-      }
-      vGlyphs = [];
-      for (let i = 0; i < (isLowSpec ? 64 : 90); i++) {
-        const pick = indices[Math.floor(Math.random() * Math.max(1, indices.length))] || 0;
-        vGlyphs.push({
-          ch: LOVE_CHARS[i % LOVE_CHARS.length],
-          nx: (pick % GCOLS) / GCOLS, ny: ((pick / GCOLS) | 0) / GROWS,
-          amp: 0.32 + Math.random() * 0.52, turns: 1.15 + Math.random() * 1.5,
-          ang0: Math.random() * Math.PI * 2, delay: Math.random() * 0.58,
-          dur: 1.25 + Math.random() * 0.75, size: 8.5 + Math.random() * 5.0, gold: Math.random() < 0.2
-        });
-      }
-      vortexReady = true;
-    }
-
-    function drawVortexAssembly(t) {
-      if (t > 2.8) return;
-      const scaleX = dW / Math.max(1, W), scaleY = dH / Math.max(1, H);
-      const rx0 = roseX0 * scaleX, ry0 = roseY0 * scaleY, rw = roseBoxW * scaleX, rh = roseBoxH * scaleY;
-      const cx = (vortexStartX || W * 0.5) * scaleX, startY = (vortexStartY || H * 0.72) * scaleY;
-      const maxSwirlR = Math.min(rw, rh) * 0.85;
-      const globalFadeOut = t > 1.85 ? Math.max(0, 1 - (t - 1.85) / 0.88) : 1;
-      dissolvePix32.fill(0);
-
-      for (let i = 0; i < vCount; i++) {
-        const u = (t - vDelay[i]) / vDur[i];
-        if (u <= -0.05 || u >= 1.05) continue;
-        const uc = u < 0 ? 0 : (u > 1 ? 1 : u), inv = 1 - uc, e = 1 - inv * inv * inv;
-        const tx = rx0 + vTxNorm[i] * rw, ty = ry0 + vTyNorm[i] * rh, sx0 = cx + vStartOffX[i] * rw;
-        const ang = vStartAng[i] + vTurns[i] * 6.2832 * Math.pow(1 - e, 1.35);
-        const depth = Math.sin(ang);
-        const baseAlpha = (uc < 0.12 ? (uc / 0.12) : 1) * globalFadeOut * (0.68 + 0.32 * depth);
-        if (baseAlpha <= 0.02) continue;
-        const rr = Math.min(255, (vR[i] + (1 - e) * 48) | 0), gg = Math.min(255, (vG[i] + (1 - e) * 32) | 0), bb = Math.min(255, (vB[i] + (1 - e) * 58) | 0);
-        const sz = (vSize[i] === 2 || depth > 0.65) ? 2 : 1;
-
-        for (let tr = 0; tr < 3; tr++) {
-          const ut = uc - tr * 0.028; if (ut <= 0) continue;
-          const invT = 1 - ut, et = 1 - invT * invT * invT;
-          const bx = sx0 + (tx - sx0) * et, by = startY + (ty - startY) * et;
-          const sRt = Math.sin(ut * Math.PI) * vSwirlAmp[i] * maxSwirlR * (1 - 0.25 * et);
-          const aT = vStartAng[i] + vTurns[i] * 6.2832 * Math.pow(1 - et, 1.35);
-          const px = (bx + Math.cos(aT) * sRt) | 0, py = (by + Math.sin(aT) * sRt * 0.54) | 0;
-          if (px < 0 || py < 0 || px >= dW - sz || py >= dH - sz) continue;
-          const trAlpha = (baseAlpha * (tr === 0 ? 1 : (tr === 1 ? 0.52 : 0.24)) * 255) | 0;
-          const col = isLittleEndian ? ((trAlpha << 24) | (bb << 16) | (gg << 8) | rr) : 0;
-          const drawSz = tr === 0 ? sz : 1;
-          for (let oy = 0; oy < drawSz; oy++) {
-            const row = (py + oy) * dW;
-            for (let ox = 0; ox < drawSz; ox++) {
-              const dst = row + px + ox;
-              if (isLittleEndian) { if ((dissolvePix32[dst] >>> 24) < trAlpha) dissolvePix32[dst] = col; }
-              else { const o = dst * 4; if (dissolvePix8[o+3] < trAlpha) { dissolvePix8[o]=rr; dissolvePix8[o+1]=gg; dissolvePix8[o+2]=bb; dissolvePix8[o+3]=trAlpha; } }
-            }
-          }
-        }
-      }
-
-      dissolveCtx.putImageData(dissolveImg, 0, 0);
-      dissolveGlowCtx.clearRect(0, 0, dissolveGlow.width, dissolveGlow.height);
-      dissolveGlowCtx.drawImage(dissolveCanvas, 0, 0, dissolveGlow.width, dissolveGlow.height);
-      ctx.save(); ctx.imageSmoothingEnabled = true;
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.72 * globalFadeOut; ctx.drawImage(dissolveGlow, 0, 0, W, H);
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(dissolveCanvas, 0, 0, W, H);
-      ctx.globalCompositeOperation = 'lighter';
-      const wStartX = vortexStartX || W * 0.5, wStartY = vortexStartY || H * 0.72, wSwirlMax = Math.min(roseBoxW, roseBoxH) * 0.85;
-      for (let i = 0; i < vGlyphs.length; i++) {
-        const g = vGlyphs[i], u = (t - g.delay) / g.dur;
-        if (u <= 0 || u >= 1) continue;
-        const inv = 1 - u, e = 1 - inv * inv * inv;
-        const tx = roseX0 + g.nx * roseBoxW, ty = roseY0 + g.ny * roseBoxH;
-        const swirlR = Math.sin(u * Math.PI) * g.amp * wSwirlMax * (1 - 0.25 * e);
-        const ang = g.ang0 + g.turns * 6.2832 * Math.pow(1 - e, 1.35);
-        const fade = Math.sin(u * Math.PI) * globalFadeOut;
-        if (fade <= 0.02) continue;
-        const spr = g.gold ? glyphSpritesGold[g.ch] : glyphSpritesLilac[g.ch];
-        if (spr) {
-          const drawS = g.size * (0.8 + 0.34 * Math.sin(ang)) * 1.9;
-          ctx.globalAlpha = Math.min(1, fade * 0.88);
-          ctx.drawImage(spr, wStartX + (tx - wStartX) * e + Math.cos(ang) * swirlR - drawS * 0.5, wStartY + (ty - wStartY) * e + Math.sin(ang) * swirlR * 0.54 - drawS * 0.5, drawS, drawS);
-        }
-      }
-      ctx.restore();
-    }
-
-    // Морфинг в лист пергамента
-    let pCount = 0, pX, pY, pTx, pTy, pCtrlX, pCtrlY, pDelay, pLife, pPhase, pR, pG, pB, pSize, pGold, pIsBorder, dGlyphs = [];
-    function snapshotParticles() {
-      pX = new Float32Array(GTOTAL); pY = new Float32Array(GTOTAL); pTx = new Float32Array(GTOTAL); pTy = new Float32Array(GTOTAL);
-      pCtrlX = new Float32Array(GTOTAL); pCtrlY = new Float32Array(GTOTAL); pDelay = new Float32Array(GTOTAL); pLife = new Float32Array(GTOTAL);
-      pPhase = new Float32Array(GTOTAL); pR = new Uint8Array(GTOTAL); pG = new Uint8Array(GTOTAL); pB = new Uint8Array(GTOTAL);
-      pSize = new Uint8Array(GTOTAL); pGold = new Uint8Array(GTOTAL); pIsBorder = new Uint8Array(GTOTAL);
-
-      const scaleX = dW / Math.max(1, W), scaleY = dH / Math.max(1, H);
-      const rx0 = roseX0 * scaleX, ry0 = roseY0 * scaleY, rStepX = (roseBoxW * scaleX) / GCOLS, rStepY = (roseBoxH * scaleY) / GROWS;
-      const cardRect = greetingStageEl.getBoundingClientRect();
-      const cardW = cardRect.width > 40 ? cardRect.width : Math.min(W * 0.9, 472);
-      const cardH = cardRect.height > 40 ? cardRect.height : Math.min(H * 0.54, 420);
-      const paperLeft = (cardRect.width > 40 ? cardRect.left : (W - cardW) * 0.5) * scaleX;
-      const paperTop = (cardRect.height > 40 ? cardRect.top : gapCenterY - cardH * 0.5) * scaleY;
-      const pW = cardW * scaleX, pH = cardH * scaleY;
-      const textLeft = paperLeft + 26 * scaleX, textTop = paperTop + 34 * scaleY;
-      const tW = Math.max(60, pW - 52 * scaleX), tH = Math.max(60, pH - 108 * scaleY), rowLines = 10;
-      const cxRose = (roseX0 + roseBoxW * 0.5) * scaleX, cyRose = (roseY0 + roseBoxH * 0.5) * scaleY;
-
-      pCount = 0; const glyphCandidates = [];
-      for (let sy = 0; sy < GROWS; sy++) {
-        const rowOff = sy * GCOLS;
-        for (let sx = 0; sx < GCOLS; sx++) {
-          const gIdx = rowOff + sx;
-          if (!fillMask[gIdx] || (brBuf[gIdx] < 0.08 && Math.random() < 0.65)) continue;
-          const x = rx0 + sx * rStepX, y = ry0 + sy * rStepY;
-          let tx, ty, isBorder = 0;
-          const pick = Math.random();
-          if (pick < 0.28) {
-            isBorder = 1; const edge = Math.random();
-            if (edge < 0.26) { tx = paperLeft + Math.random() * pW; ty = paperTop + (Math.random() - 0.5) * 4; }
-            else if (edge < 0.52) { tx = paperLeft + Math.random() * pW; ty = paperTop + pH + (Math.random() - 0.5) * 4; }
-            else if (edge < 0.72) { tx = paperLeft + (Math.random() - 0.5) * 4; ty = paperTop + Math.random() * pH; }
-            else if (edge < 0.92) { tx = paperLeft + pW + (Math.random() - 0.5) * 4; ty = paperTop + Math.random() * pH; }
-            else { tx = paperLeft + Math.random() * pW; ty = paperTop + Math.random() * pH; }
-          } else {
-            const lineIdx = Math.floor(Math.random() * rowLines);
-            const lineMargin = lineIdx === rowLines - 1 ? 0.22 : (0.04 + Math.random() * 0.08);
-            tx = textLeft + tW * (lineMargin + Math.random() * (1 - lineMargin * 2));
-            ty = textTop + tH * ((lineIdx + 0.5) / rowLines) + (Math.random() - 0.5) * 3.8;
-          }
-          const dx = x - cxRose, dy = y - cyRose, dist = Math.hypot(dx, dy) + 1;
-          const spread = (38 + Math.random() * 76) * scaleX * 1.45, swirlSign = (sx + sy) % 2 === 0 ? 1 : -1;
-          pX[pCount] = x; pY[pCount] = y; pTx[pCount] = tx; pTy[pCount] = ty;
-          pCtrlX[pCount] = (x + tx) * 0.5 + (dx / dist) * spread + swirlSign * (14 + Math.random() * 26);
-          pCtrlY[pCount] = (y + ty) * 0.5 + (dy / dist) * spread * 0.72 - 18 - Math.random() * 28;
-          pDelay[pCount] = Math.min(1, dist / Math.max(1, roseBoxW * scaleX * 0.55)) * 0.24 + Math.random() * 0.18;
-          pLife[pCount] = 1.65 + Math.random() * 0.50; pPhase[pCount] = Math.random() * Math.PI * 2;
-          pR[pCount] = rBuf[gIdx]; pG[pCount] = gBuf[gIdx]; pB[pCount] = bBuf[gIdx];
-          pGold[pCount] = (isBorder || Math.random() < 0.18) ? 1 : 0;
-          pSize[pCount] = (brBuf[gIdx] > 0.72 || isBorder) ? 2 : 1; pIsBorder[pCount] = isBorder;
-          if (!isBorder && brBuf[gIdx] > 0.42 && Math.random() < 0.018) glyphCandidates.push({ sx, sy, tx, ty });
-          pCount++;
-        }
-      }
-      dGlyphs = glyphCandidates.slice(0, isLowSpec ? 38 : 60).map((c, idx) => ({
-        ch: LOVE_CHARS[idx % LOVE_CHARS.length],
-        x0: roseX0 + (c.sx / GCOLS) * roseBoxW, y0: roseY0 + (c.sy / GROWS) * roseBoxH,
-        tx: c.tx / scaleX, ty: c.ty / scaleY,
-        phase: Math.random() * Math.PI * 2, delay: Math.random() * 0.26, life: 1.75 + Math.random() * 0.5,
-        size: 9.5 + Math.random() * 4.5, gold: Math.random() < 0.35
-      }));
-      dissolvedSnapshot = true; dissolveDone = false;
-    }
-
-    function drawDissolveFrame(t) {
-      const dt = t - 10.6;
-      dissolvePix32.fill(0);
-      let alive = 0; const dt31 = dt * 3.1, dt27 = dt * 2.7;
-      for (let i = 0; i < pCount; i++) {
-        const lt = dt - pDelay[i];
-        let x, y, alpha, rr, gg, bb;
-        if (lt <= 0) { x = pX[i] | 0; y = pY[i] | 0; alpha = 255; rr = pR[i]; gg = pG[i]; bb = pB[i]; alive++; }
-        else {
-          const life = pLife[i]; if (lt >= life) continue; alive++;
-          const u = lt / life, m = -2 * u + 2, e = u < 0.5 ? 4 * u * u * u : 1 - (m * m * m) * 0.5, inv = 1 - e;
-          const sinU = Math.sin(u * Math.PI);
-          x = (inv * inv * pX[i] + 2 * inv * e * pCtrlX[i] + e * e * pTx[i] + Math.sin(dt31 + pPhase[i]) * 2.2 * sinU) | 0;
-          y = (inv * inv * pY[i] + 2 * inv * e * pCtrlY[i] + e * e * pTy[i] + Math.cos(dt27 + pPhase[i]) * 1.6 * sinU) | 0;
-          const warm = e > 0.45 ? (e - 0.45) / 0.55 : 0;
-          if (pGold[i]) {
-            rr = Math.min(255, (pR[i] + (255 - pR[i]) * warm) | 0);
-            gg = Math.min(255, (pG[i] + (226 - pG[i]) * warm) | 0);
-            bb = Math.min(255, (pB[i] + (170 - pB[i]) * warm) | 0);
-          } else {
-            const w7 = warm * 0.7;
-            rr = Math.min(255, (pR[i] + (246 - pR[i]) * w7) | 0);
-            gg = Math.min(255, (pG[i] + (232 - pG[i]) * w7) | 0);
-            bb = Math.min(255, (pB[i] + (214 - pB[i]) * w7) | 0);
-          }
-          alpha = Math.max(0, Math.min(255, ((u > 0.74 ? (1 - (u - 0.74) / 0.26) : 1) * 255) | 0));
-        }
-        const sz = pSize[i]; if (x < 0 || y < 0 || x >= dW - sz || y >= dH - sz) continue;
-        const col = isLittleEndian ? ((alpha << 24) | (bb << 16) | (gg << 8) | rr) : 0;
-        for (let oy = 0; oy < sz; oy++) {
-          const row = (y + oy) * dW;
-          for (let ox = 0; ox < sz; ox++) {
-            const dst = row + x + ox;
-            if (isLittleEndian) { if ((dissolvePix32[dst] >>> 24) < alpha) dissolvePix32[dst] = col; }
-            else { const o = dst * 4; if (dissolvePix8[o+3] < alpha) { dissolvePix8[o]=rr; dissolvePix8[o+1]=gg; dissolvePix8[o+2]=bb; dissolvePix8[o+3]=alpha; } }
-          }
-        }
-      }
-      dissolveCtx.putImageData(dissolveImg, 0, 0);
-      dissolveGlowCtx.clearRect(0, 0, dissolveGlow.width, dissolveGlow.height);
-      dissolveGlowCtx.drawImage(dissolveCanvas, 0, 0, dissolveGlow.width, dissolveGlow.height);
-      ctx.save(); ctx.imageSmoothingEnabled = true;
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0.08, 0.72 * (1 - dt / 2.6)); ctx.drawImage(dissolveGlow, 0, 0, W, H);
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(dissolveCanvas, 0, 0, W, H);
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < dGlyphs.length; i++) {
-        const g = dGlyphs[i], lt = dt - g.delay;
-        if (lt <= 0 || lt >= g.life) continue;
-        const u = lt / g.life, m = -2 * u + 2, e = u < 0.5 ? 4 * u * u * u : 1 - (m * m * m) * 0.5, sinU = Math.sin(u * Math.PI);
-        const spr = g.gold ? glyphSpritesGold[g.ch] : glyphSpritesLilac[g.ch];
-        if (spr) {
-          const drawS = g.size * 1.9;
-          ctx.globalAlpha = sinU * 0.92;
-          ctx.drawImage(spr, g.x0 + (g.tx - g.x0) * e + Math.sin(lt * 2.4 + g.phase) * 28 * sinU - drawS * 0.5, g.y0 + (g.ty - g.y0) * e - sinU * 34 - drawS * 0.5, drawS, drawS);
-        }
-      }
-      ctx.restore();
-      if (alive === 0) dissolveDone = true;
-    }
-
-    function draw() {
-      rafId = 0;
-      if (document.hidden) return;
-      const now = performance.now();
-      const dtSec = Math.min(0.05, Math.max(0, (now - lastFrameNow) / 1000));
-      lastFrameNow = now;
-
-      updateEnvelopeParallaxAndHold(dtSec, now);
-      updateEnvFx(dtSec, now);
-      updatePaperLight(now);
-
-      ctx.clearRect(0, 0, W, H);
-      drawAmbientBack(now);
-
-      if (phase === 'playing') {
-        const t = (now - startTime) / 1000;
-        const targetLen = Math.min(FULL_TITLE.length, Math.floor(Math.max(0, t - 0.12) * 20));
-        if (targetLen !== lastTitleLen) { titleTextEl.textContent = FULL_TITLE.slice(0, targetLen); lastTitleLen = targetLen; }
-        titleCursorEl.classList.toggle('hidden', t >= 12.6);
-
-        const codeProgress = Math.min(1, t / 12.2);
-        codeLinesEl.style.transform = `translateY(${-codeProgress * Math.max(0, (CODE_TEXT.length - 7) * LINE_H)}px)`;
-        const activeIdx = Math.min(CODE_TEXT.length - 1, Math.floor(codeProgress * (CODE_TEXT.length - 1)));
-        if (activeIdx !== lastActiveLine) {
-          if (lastActiveLine >= 0 && lineEls[lastActiveLine]) lineEls[lastActiveLine].classList.remove('active');
-          if (lineEls[activeIdx]) lineEls[activeIdx].classList.add('active');
-          lastActiveLine = activeIdx;
-        }
-        waitHintEl.classList.toggle('visible', t < 10.6);
-
-        if (t >= 9.4 && !preSwellPlayed) { preSwellPlayed = true; playPreDissolveSwell(); }
-        if (t >= 10.6 && !dissolveChordPlayed) { dissolveChordPlayed = true; playDissolveChord(); }
-
-        if (t >= 12.15 && !greetingStageEl.classList.contains('visible')) {
-          titleTextEl.textContent = FULL_TITLE; lastTitleLen = FULL_TITLE.length;
-          greetingStageEl.classList.add('visible'); codeBoxEl.classList.add('dimmed');
-          setTimeout(updateScrollUI, 80);
-        }
-
-        if (t < 10.6) {
-          if (dissolvedSnapshot) dissolvedSnapshot = false;
-          if (!vortexReady) prepareVortexSnapshot();
-          const preTension = t > 9.0 ? ease((t - 9.0) / 1.6) * 0.55 : 0;
-          drawRoseBackdrop(ease(t / 1.3), preTension);
-          const roseFade = ease((t - 1.05) / 1.15);
-          if (roseFade > 0.005) { buildRoseFrame(t, { fadeIn: roseFade }); blitRoseWithGlow(1.0 + preTension * 0.25, 1.0, 1.0); }
-          if (t < 2.8) drawVortexAssembly(t);
-        } else if (t < 13.7 && !dissolveDone) {
-          if (!dissolvedSnapshot) { buildRoseFrame(10.59); snapshotParticles(); }
-          const dtD = t - 10.6;
-          drawRoseBackdrop(Math.max(0, 1 - dtD / 0.85), 0);
-          drawDissolveFlash(dtD);
-          drawDissolveFrame(t);
-        } else {
-          phase = 'reading'; waitHintEl.classList.remove('visible'); titleCursorEl.classList.add('hidden');
-          pCount = 0; dGlyphs.length = 0;
-          if (!greetingStageEl.classList.contains('visible')) {
-            greetingStageEl.classList.add('visible'); codeBoxEl.classList.add('dimmed');
-            setTimeout(updateScrollUI, 80);
-          }
-        }
-      }
-
-      drawAmbientFrontAndSparks(dtSec, now);
-      rafId = requestAnimationFrame(draw);
-    }
-
-    startLoop();
-  </script>
-</body>
-</html>
+      ctx
