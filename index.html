@@ -27,6 +27,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&family=Marck+Script&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      overscroll-behavior: none;
+    }
     body {
       background: radial-gradient(circle at 50% 42%, #290b3d 0%, #10031c 56%, #05010a 100%);
       color: #ebd8ff;
@@ -66,7 +69,7 @@
     .sound-btn.muted { opacity: 0.6; }
     .sound-btn svg { width: 16px; height: 16px; display: block; }
 
-    /* Состаренный винтажный конверт с сургучной печатью и параллаксом */
+    /* Состаренный винтажный конверт с удержанием сургучной печати */
     .envelope-overlay {
       position: fixed;
       inset: 0;
@@ -76,16 +79,33 @@
       justify-content: center;
       z-index: 20;
       background: radial-gradient(circle at center, rgba(38, 28, 22, 0.78) 0%, rgba(11, 8, 9, 0.95) 100%);
-      transition: opacity 0.95s ease, transform 0.95s ease;
+      transition: opacity 1.05s ease, transform 1.05s ease;
       cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     .envelope-overlay.hide {
       opacity: 0;
-      transform: scale(1.04);
+      transform: scale(1.045);
       pointer-events: none;
     }
+
+    /* Эффекты искр и вылетающих символов прямо поверх конверта */
+    .env-fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 7;
+    }
+
     .envelope-hint {
-      margin-top: 38px;
+      position: relative;
+      z-index: 6;
+      margin-top: 40px;
       font-family: "Cormorant Garamond", serif;
       font-style: italic;
       font-size: 19px;
@@ -95,13 +115,32 @@
       animation: pulse 2s infinite ease-in-out;
       text-align: center;
       padding: 0 20px;
+      transition: color 0.3s ease, transform 0.3s ease, opacity 0.35s ease;
+    }
+    .envelope-hint.holding {
+      animation: none;
+      opacity: 0.98;
+      color: #fae6ff;
+      text-shadow: 0 0 14px rgba(215, 132, 255, 0.72), 0 2px 10px rgba(0, 0, 0, 0.65);
+      transform: scale(1.02);
+    }
+    .envelope-hint.nudge {
+      animation: none;
+      opacity: 1;
+      color: #ffe3b8;
+    }
+    .envelope-hint.fade-out {
+      opacity: 0;
+      animation: none;
     }
     @keyframes pulse {
-      0%, 100% { opacity: 0.5; }
+      0%, 100% { opacity: 0.52; }
       50% { opacity: 0.95; }
     }
 
     .envelope-parallax {
+      position: relative;
+      z-index: 5;
       will-change: transform;
       transform: perspective(900px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0);
     }
@@ -112,7 +151,7 @@
       height: 192px;
       perspective: 1100px;
       transform: rotate(-3.6deg);
-      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
       filter:
         drop-shadow(0 22px 34px rgba(0, 0, 0, 0.72))
         drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
@@ -165,7 +204,7 @@
       font-family: "Marck Script", cursive;
       font-size: 25px;
       box-shadow: 0 3px 12px rgba(24, 14, 6, 0.25), inset 0 0 18px rgba(120, 88, 52, 0.14);
-      transition: transform 0.96s cubic-bezier(0.22, 1, 0.36, 1) 0.42s;
+      transition: transform 0.96s cubic-bezier(0.22, 1, 0.36, 1) 0.4s;
       z-index: 2;
     }
     .env-letter::before {
@@ -240,6 +279,37 @@
       transform: rotateX(180deg);
     }
 
+    /* Светящийся ореол и кольцо прогресса вокруг печати при удержании */
+    .seal-glow {
+      position: absolute;
+      top: 52.5%;
+      left: 50%;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0.55);
+      background: radial-gradient(circle, rgba(235, 165, 255, 0.56) 0%, rgba(205, 85, 145, 0.28) 38%, rgba(165, 65, 235, 0.08) 64%, rgba(0, 0, 0, 0) 76%);
+      opacity: 0;
+      z-index: 5;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      will-change: transform, opacity;
+    }
+    .seal-charge-ring {
+      position: absolute;
+      top: 52.5%;
+      left: 50%;
+      width: 108px;
+      height: 108px;
+      transform: translate(-50%, -50%) rotate(-90deg);
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .seal-charge-ring.active { opacity: 1; }
+    .envelope.open .seal-charge-ring { opacity: 0; }
+
     /* Органическая глянцевая сургучная печать с тиснёной буквой «А» */
     .env-seal {
       position: absolute;
@@ -253,14 +323,20 @@
       filter:
         drop-shadow(0 5px 8px rgba(24, 3, 4, 0.62))
         drop-shadow(0 1px 2px rgba(0, 0, 0, 0.52));
-      transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: opacity 0.34s ease, transform 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform, opacity;
     }
-    .envelope-overlay:hover .envelope:not(.open) .env-seal {
-      transform: translate(-50%, -50%) scale(1.045);
+    .env-seal.tap-pulse {
+      animation: sealTapPulse 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    @keyframes sealTapPulse {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      35% { transform: translate(-50%, -50%) scale(1.1); }
+      100% { transform: translate(-50%, -50%) scale(1); }
     }
     .envelope.open .env-seal {
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.84) rotate(5deg);
+      transform: translate(-50%, -50%) scale(1.22) rotate(8deg);
     }
 
     /* Верхняя часть */
@@ -329,12 +405,21 @@
       50% { opacity: 1; }
     }
 
-    canvas {
+    /* Фоновый и передний слои глубины */
+    #c {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       z-index: 1;
+      pointer-events: none;
+    }
+    #fgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 8;
       pointer-events: none;
     }
 
@@ -343,7 +428,7 @@
       position: fixed;
       top: 44%;
       left: 50%;
-      transform: translate(-50%, -50%) scale(0.97);
+      transform: translate(-50%, -50%) scale(0.96);
       width: 90%;
       max-width: 472px;
       display: flex;
@@ -359,7 +444,7 @@
       opacity: 1;
       transform: translate(-50%, -50%) scale(1);
       pointer-events: auto;
-      transition: opacity 1.3s ease, transform 1.3s ease;
+      transition: opacity 1.35s ease, transform 1.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Внешняя тень под оборванным листом бумаги */
@@ -367,12 +452,14 @@
       position: relative;
       width: 100%;
       filter:
-        drop-shadow(0 20px 36px rgba(0, 0, 0, 0.72))
-        drop-shadow(0 4px 10px rgba(32, 12, 48, 0.45));
+        drop-shadow(0 22px 42px rgba(0, 0, 0, 0.72))
+        drop-shadow(0 4px 12px rgba(56, 18, 84, 0.38));
     }
 
-    /* Реальный оборванный отрывок бумаги */
+    /* Реальный оборванный отрывок бумаги с гуляющим тёплым отблеском */
     .paper-sheet {
+      --sheen-x: 34%;
+      --sheen-y: 26%;
       position: relative;
       width: 100%;
       overflow: hidden;
@@ -403,8 +490,27 @@
         inset 0 -14px 22px rgba(96, 68, 38, 0.22);
     }
 
+    /* Гуляющий мягкий тёплый отблеск (как от живого света рядом) */
+    .paper-sheet::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background:
+        radial-gradient(ellipse 68% 54% at var(--sheen-x) var(--sheen-y), rgba(255, 240, 206, 0.42) 0%, rgba(242, 202, 255, 0.14) 44%, rgba(255, 240, 206, 0) 74%);
+      mix-blend-mode: soft-light;
+      opacity: 0.78;
+      animation: paperLightBreath 7.2s ease-in-out infinite;
+    }
+    @keyframes paperLightBreath {
+      0%, 100% { opacity: 0.62; }
+      50% { opacity: 0.92; }
+    }
+
     .greeting {
       position: relative;
+      z-index: 2;
       width: 100%;
       max-height: 54vh;
       overflow-y: auto;
@@ -468,7 +574,7 @@
       border-radius: 999px;
       background: rgba(112, 80, 52, 0.14);
       pointer-events: none;
-      z-index: 4;
+      z-index: 5;
       opacity: 0;
       transition: opacity 0.35s ease;
     }
@@ -586,7 +692,7 @@
       font-size: 14px;
       color: #6b5642;
       pointer-events: none;
-      z-index: 5;
+      z-index: 6;
       opacity: 0;
       transition: opacity 0.4s ease;
     }
@@ -721,13 +827,11 @@
           L 0.015 0.29 L 0.004 0.17 L 0.013 0.08 Z" />
       </mask>
 
-      <!-- Паттерн мелкой фактуры старой бумаги -->
       <pattern id="envNoisePat" width="120" height="120" patternUnits="userSpaceOnUse">
         <rect width="120" height="120" fill="#d8c39b" opacity="0.0" />
         <image width="120" height="120" opacity="0.22" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E" />
       </pattern>
 
-      <!-- Градиенты винтажного пергамента -->
       <linearGradient id="envBackGrad" x1="0%" y1="0%" x2="0%" y2="100%">
         <stop offset="0%" stop-color="#8b6f4a" />
         <stop offset="55%" stop-color="#a88b61" />
@@ -766,7 +870,6 @@
         <stop offset="100%" stop-color="#c3a77c" />
       </linearGradient>
 
-      <!-- Возрастные пятна / потёртость -->
       <radialGradient id="envStainDark" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stop-color="#5c3e1e" stop-opacity="0.34" />
         <stop offset="65%" stop-color="#7c562e" stop-opacity="0.14" />
@@ -779,7 +882,6 @@
         <stop offset="100%" stop-color="#8e6840" stop-opacity="0" />
       </radialGradient>
 
-      <!-- Градиенты и фильтр для сургучной печати -->
       <radialGradient id="waxBodyGrad" cx="34%" cy="28%" r="72%">
         <stop offset="0%" stop-color="#b81b22" />
         <stop offset="30%" stop-color="#960e15" />
@@ -807,6 +909,12 @@
         <stop offset="100%" stop-color="#8c0c14" stop-opacity="0" />
       </linearGradient>
 
+      <linearGradient id="sealChargeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffe7c2" />
+        <stop offset="50%" stop-color="#e59aff" />
+        <stop offset="100%" stop-color="#ff9ab8" />
+      </linearGradient>
+
       <radialGradient id="waxSheenGrad" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stop-color="#fff0ec" stop-opacity="0.38" />
         <stop offset="48%" stop-color="#ffbfb8" stop-opacity="0.14" />
@@ -817,7 +925,6 @@
         <feGaussianBlur stdDeviation="0.34" />
       </filter>
 
-      <!-- Контуры конверта и клапанов -->
       <path id="envBodyPath" d="M 3 4 L 78 2 L 154 3.4 L 228 1.5 L 285 3.6 L 286.6 72 L 284.6 134 L 285.6 188 L 216 190.4 L 146 188.9 L 68 190.2 L 4 188 L 1.6 124 L 3.4 58 Z" />
       <clipPath id="envBodyClip"><use href="#envBodyPath" /></clipPath>
 
@@ -841,7 +948,6 @@
       <path id="rightFlapPath" d="M 285 4 L 286.6 74 L 284.4 136 L 285.6 188 L 140 99 Z" />
       <clipPath id="rightFlapClip"><use href="#rightFlapPath" /></clipPath>
 
-      <!-- Дуги для надписей на почтовом штемпеле -->
       <path id="postmarkTopArc" d="M 218.2 102 A 19.8 19.8 0 0 1 257.8 102" />
       <path id="postmarkBottomArc" d="M 215.2 102 A 22.8 22.8 0 0 0 260.8 102" />
     </defs>
@@ -856,8 +962,9 @@
     </svg>
   </button>
 
-  <!-- Винтажный состаренный конверт со штемпелем, параллаксом и глянцевой печатью «А» -->
+  <!-- Винтажный состаренный конверт с удержанием сургучной печати -->
   <div class="envelope-overlay" id="envelopeOverlay">
+    <canvas class="env-fx-canvas" id="envFxCanvas"></canvas>
     <div class="envelope-parallax" id="envelopeParallax">
       <div class="envelope" id="envelope">
         <!-- Внутренняя спинка конверта -->
@@ -874,7 +981,6 @@
         <!-- Передние и боковые состаренные клапаны + тени, заломы и почтовый штемпель -->
         <div class="env-front">
           <svg class="env-svg" viewBox="0 0 288 192" aria-hidden="true">
-            <!-- Левый клапан -->
             <g clip-path="url(#leftFlapClip)">
               <rect width="288" height="192" fill="url(#envLeftGrad)" />
               <ellipse cx="14" cy="176" rx="48" ry="30" fill="url(#envStainDark)" />
@@ -884,7 +990,6 @@
             </g>
             <use href="#leftFlapPath" fill="none" stroke="#694826" stroke-opacity="0.48" stroke-width="1.4" />
 
-            <!-- Правый клапан -->
             <g clip-path="url(#rightFlapClip)">
               <rect width="288" height="192" fill="url(#envRightGrad)" />
               <ellipse cx="278" cy="108" rx="34" ry="54" fill="url(#envStainDark)" />
@@ -896,11 +1001,9 @@
             </g>
             <use href="#rightFlapPath" fill="none" stroke="#694826" stroke-opacity="0.48" stroke-width="1.4" />
 
-            <!-- Мягкая тень от нижнего клапана на боковых -->
             <use href="#bottomFlapPath" fill="none" stroke="#3f2710" stroke-opacity="0.14" stroke-width="7" stroke-linejoin="round" />
             <use href="#bottomFlapPath" fill="none" stroke="#3f2710" stroke-opacity="0.22" stroke-width="3" stroke-linejoin="round" />
 
-            <!-- Нижний треугольный клапан -->
             <g clip-path="url(#bottomFlapClip)">
               <rect width="288" height="192" fill="url(#envBottomGrad)" />
               <ellipse cx="14" cy="184" rx="52" ry="26" fill="url(#envStainDark)" />
@@ -920,29 +1023,20 @@
             <!-- Потёртый почтовый штемпель «31.12.2026» -->
             <g clip-path="url(#envBodyClip)" style="mix-blend-mode: multiply;" opacity="0.46">
               <g transform="rotate(-13 238 102)" stroke="#3d2618" fill="#3d2618">
-                <!-- Волнистые линии почтового гашения -->
                 <path d="M 264 93.5 Q 268.5 91.2 273 93.5 T 282 93.5" fill="none" stroke-width="0.72" stroke-dasharray="9 1.2 7" opacity="0.82" />
                 <path d="M 264.5 99 Q 269 96.7 273.5 99 T 282.5 99" fill="none" stroke-width="0.72" stroke-dasharray="12 1.1 5" opacity="0.85" />
                 <path d="M 264.5 104.5 Q 269 102.2 273.5 104.5 T 282.5 104.5" fill="none" stroke-width="0.72" stroke-dasharray="7 1.3 10" opacity="0.8" />
                 <path d="M 264 110 Q 268.5 107.7 273 110 T 282 110" fill="none" stroke-width="0.72" stroke-dasharray="10 1.4 6" opacity="0.76" />
-
-                <!-- Двойной слегка прерывистый оттиск кольца -->
                 <circle cx="238" cy="102" r="24.5" fill="none" stroke-width="1.05" stroke-dasharray="20 1.1 13 0.9 28 1.5 15 1.0" />
                 <circle cx="238" cy="102" r="18.2" fill="none" stroke-width="0.78" stroke-dasharray="16 1.2 19 0.8 14 1.3" opacity="0.9" />
-
-                <!-- Горизонтальные полосы вокруг даты -->
                 <line x1="220.6" y1="96.6" x2="255.4" y2="96.6" stroke-width="0.72" stroke-dasharray="15 0.9 18" />
                 <line x1="220.6" y1="107.4" x2="255.4" y2="107.4" stroke-width="0.72" stroke-dasharray="12 1.1 21" />
-
-                <!-- Надписи по кругу -->
                 <text stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="3.7" font-weight="600" letter-spacing="0.85">
                   <textPath href="#postmarkTopArc" startOffset="50%" text-anchor="middle">ПОЧТА ЛЮБВИ</textPath>
                 </text>
                 <text stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="3.6" font-weight="600" letter-spacing="0.8">
                   <textPath href="#postmarkBottomArc" startOffset="50%" text-anchor="middle">С ЛЮБОВЬЮ</textPath>
                 </text>
-
-                <!-- Центральная дата -->
                 <text x="238" y="104.2" stroke="none" text-anchor="middle"
                   font-family="Cormorant Garamond, Georgia, serif"
                   font-size="6.2" font-weight="600" letter-spacing="0.45">31.12.2026</text>
@@ -951,7 +1045,7 @@
           </svg>
         </div>
 
-        <!-- Мягкая тень под закрытым верхним клапаном (исчезает при открытии) -->
+        <!-- Мягкая тень под закрытым верхним клапаном -->
         <div class="flap-shadow">
           <svg class="env-svg" viewBox="0 0 288 192" aria-hidden="true">
             <path d="M 2 6 L 58 51 L 127 104 Q 144 117 161 104 L 228 54 L 285 6" fill="none" stroke="#361f0b" stroke-opacity="0.16" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" />
@@ -997,8 +1091,18 @@
           </div>
         </div>
 
+        <!-- Светящийся ореол и кольцо удержания вокруг сургучной печати -->
+        <div class="seal-glow" id="sealGlow" aria-hidden="true"></div>
+        <svg class="seal-charge-ring" id="sealChargeRing" viewBox="0 0 108 108" aria-hidden="true">
+          <circle cx="54" cy="54" r="46" fill="none" stroke="rgba(255, 226, 200, 0.22)" stroke-width="2" />
+          <circle id="sealChargeArc" cx="54" cy="54" r="46" fill="none"
+            stroke="url(#sealChargeGrad)" stroke-width="2.8" stroke-linecap="round"
+            stroke-dasharray="289.03" stroke-dashoffset="289.03"
+            style="filter: drop-shadow(0 0 6px rgba(232, 155, 255, 0.9));" />
+        </svg>
+
         <!-- Глянцевая бордовая сургучная печать с едва заметной буквой «А» и живым бликом -->
-        <div class="env-seal" aria-hidden="true">
+        <div class="env-seal" id="envSeal" aria-hidden="true">
           <svg viewBox="0 0 88 88" width="100%" height="100%">
             <defs>
               <path id="waxOuterPath" d="
@@ -1013,10 +1117,8 @@
               <clipPath id="waxOuterClip"><use href="#waxOuterPath" /></clipPath>
             </defs>
 
-            <!-- Внешняя расплывшаяся капля сургуча -->
             <use href="#waxOuterPath" fill="url(#waxBodyGrad)" />
 
-            <!-- Второй выступающий мягкий наплыв расплавленного края -->
             <path d="
               M 42.5 14
               C 52.5 12.8, 63.5 17.5, 69 26.5
@@ -1028,7 +1130,6 @@
               fill="url(#waxPoolGrad)"
               stroke="#360205" stroke-opacity="0.32" stroke-width="1" />
 
-            <!-- Мягкий глянцевый блик по внешнему бортику -->
             <path d="M 19 35 C 21 22, 33 14, 48 15"
               fill="none" stroke="url(#waxRimHighlight)" stroke-width="3.2" stroke-linecap="round" />
             <path d="M 14.5 43 C 14 34, 18 25, 26 19.5"
@@ -1038,7 +1139,6 @@
             <path d="M 55 71 C 62 68.5, 68 62.5, 71.5 55.5"
               fill="none" stroke="#ffbfb8" stroke-opacity="0.22" stroke-width="1.7" stroke-linecap="round" />
 
-            <!-- Вдавленная центральная лунка штампа -->
             <ellipse cx="44" cy="44.5" rx="21" ry="21.5" transform="rotate(-5 44 44.5)"
               fill="url(#waxDishGrad)" stroke="#380205" stroke-opacity="0.55" stroke-width="1.6" />
             <path d="M 30 61 A 20.5 20.5 0 0 0 63 39"
@@ -1048,7 +1148,6 @@
             <ellipse cx="44.5" cy="45" rx="16.8" ry="17.2" transform="rotate(-5 44.5 45)"
               fill="none" stroke="#de6c6e" stroke-opacity="0.18" stroke-width="0.9" />
 
-            <!-- Едва заметная тиснёная буква «А» -->
             <g filter="url(#waxLetterSoft)" transform="rotate(-5 44 44.5)">
               <text x="43.3" y="51.9" text-anchor="middle"
                 font-family="Cormorant Garamond, Georgia, serif"
@@ -1064,12 +1163,10 @@
                 fill="rgba(116, 12, 18, 0.34)">А</text>
             </g>
 
-            <!-- Крошечные влажные блики на самом верху кромки -->
             <ellipse cx="26.5" cy="23.5" rx="4.2" ry="1.8" transform="rotate(-38 26.5 23.5)"
               fill="#ffeae6" fill-opacity="0.5" />
             <circle cx="21.5" cy="30" r="1.2" fill="#ffffff" fill-opacity="0.55" />
 
-            <!-- Подвижный глянцевый отблеск, реагирующий на наклон/курсор -->
             <g clip-path="url(#waxOuterClip)">
               <g id="waxGlint" transform="translate(0, 0)">
                 <ellipse cx="38" cy="34" rx="22" ry="13" transform="rotate(-32 38 34)"
@@ -1082,7 +1179,7 @@
         </div>
       </div>
     </div>
-    <div class="envelope-hint">Нажми на конверт, чтобы открыть</div>
+    <div class="envelope-hint" id="envelopeHint">Удерживай печать, чтобы открыть</div>
   </div>
 
   <div class="top-area" id="topArea">
@@ -1090,12 +1187,13 @@
     <div class="wait-hint" id="waitHint">Дождись конца анимации...</div>
   </div>
 
+  <!-- Фоновый план глубины: аврора, дальние боке/снег, роза, вихрь, распад, призрачный силуэт -->
   <canvas id="c"></canvas>
 
   <!-- Карточка с поздравлением + кнопка повтора -->
   <div class="greeting-stage" id="greetingStage">
     <div class="greeting-wrap" id="greetingWrap">
-      <div class="paper-sheet">
+      <div class="paper-sheet" id="paperSheet">
         <div class="greeting" id="greeting">
           <div class="greeting-body">
             С Новым годом, любимая. Честно, за этот год я ещё сильнее понял, как много ты для меня значишь. Понял, как ты мне дорога и важна, и что каждый день рядом с тобой для меня — отдельная краска, которая с каждым разом привносит всё больше цветов в мою жизнь. Рядом с тобой даже сложный день становится понятнее — в твоём голосе, взгляде и мелочах есть своя тихая магия. Магия, способная вмиг успокоить меня, приручить, как верного питомца. Хочу, чтобы в новом году у тебя было больше лёгкости, тишины внутри и сил на всё, что тебе дорого. Пусть мечты сбываются вовремя, а я всегда буду рядом и всегда буду любить тебя.
@@ -1118,6 +1216,9 @@
     </button>
   </div>
 
+  <!-- Передний план глубины: мягкие светящиеся частицы и ближние снежинки ПОВЕРХ письма -->
+  <canvas id="fgCanvas"></canvas>
+
   <!-- Слой для мини-фейерверка из сердечек поверх письма -->
   <div class="heart-burst-layer" id="heartBurstLayer" aria-hidden="true"></div>
 
@@ -1137,8 +1238,14 @@
   <script>
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
+    const fgCanvas = document.getElementById('fgCanvas');
+    const fgCtx = fgCanvas.getContext('2d');
+    const envFxCanvas = document.getElementById('envFxCanvas');
+    const envFxCtx = envFxCanvas.getContext('2d');
+
     const topAreaEl = document.getElementById('topArea');
     const greetingStageEl = document.getElementById('greetingStage');
+    const paperSheetEl = document.getElementById('paperSheet');
     const greetingEl = document.getElementById('greeting');
     const signHeartEl = document.getElementById('signHeart');
     const heartBurstLayerEl = document.getElementById('heartBurstLayer');
@@ -1149,10 +1256,17 @@
     const soundBtn = document.getElementById('soundBtn');
     const soundIcon = document.getElementById('soundIcon');
     const waitHintEl = document.getElementById('waitHint');
+
     const envelopeOverlay = document.getElementById('envelopeOverlay');
     const envelopeParallaxEl = document.getElementById('envelopeParallax');
     const envelopeEl = document.getElementById('envelope');
+    const envelopeHintEl = document.getElementById('envelopeHint');
+    const envSealEl = document.getElementById('envSeal');
+    const sealGlowEl = document.getElementById('sealGlow');
+    const sealChargeRingEl = document.getElementById('sealChargeRing');
+    const sealChargeArcEl = document.getElementById('sealChargeArc');
     const waxGlintEl = document.getElementById('waxGlint');
+
     const titleEl = document.getElementById('title');
     const titleTextEl = document.getElementById('titleText');
     const titleCursorEl = document.getElementById('titleCursor');
@@ -1161,6 +1275,9 @@
 
     const FULL_TITLE = "С Новым годом, любимая";
     const GLYPH_CHARS = "ялюблютебя*+";
+    const LOVE_CHARS = "ялюблютебя";
+    const RING_CIRCUMFERENCE = 289.03;
+    const HOLD_DURATION_SEC = 0.92;
 
     // Код для прокрутки с точной нумерацией строк
     const CODE_TEXT = [
@@ -1220,19 +1337,26 @@
     const LINE_H = 15;
 
     // ---------------------------------------------------------
-    // Параллакс конверта и перелив блика на сургучной печати
+    // Параллакс, живой свет на бумаге и удержание печати
     // ---------------------------------------------------------
     let targetPx = 0, targetPy = 0;
     let curPx = 0, curPy = 0;
     let baseBeta = null;
     let envelopeHidden = false;
+    let envelopeOpened = false;
+
+    let isHolding = false;
+    let holdProgress = 0;
+    let holdStartMs = 0;
+    let holdTick1 = false;
+    let holdTick2 = false;
+    let nudgeTimer = null;
 
     function clampUnit(v) {
       return v < -1 ? -1 : (v > 1 ? 1 : v);
     }
 
     window.addEventListener('pointermove', (e) => {
-      if (envelopeOpened || envelopeHidden) return;
       const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
       const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
       targetPx = clampUnit(nx);
@@ -1240,7 +1364,7 @@
     }, { passive: true });
 
     window.addEventListener('touchmove', (e) => {
-      if (envelopeOpened || envelopeHidden || !e.touches.length) return;
+      if (!e.touches.length) return;
       const t = e.touches[0];
       targetPx = clampUnit((t.clientX / Math.max(1, window.innerWidth)) * 2 - 1);
       targetPy = clampUnit((t.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
@@ -1248,7 +1372,6 @@
 
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
       window.addEventListener('deviceorientation', (e) => {
-        if (envelopeOpened || envelopeHidden) return;
         if (e.gamma === null || e.beta === null) return;
         if (baseBeta === null) baseBeta = e.beta;
         targetPx = clampUnit(e.gamma / 22);
@@ -1257,27 +1380,9 @@
     }
 
     document.addEventListener('mouseleave', () => {
-      if (!envelopeOpened) {
-        targetPx = 0;
-        targetPy = 0;
-      }
+      targetPx = 0;
+      targetPy = 0;
     });
-
-    function updateEnvelopeParallax() {
-      if (envelopeHidden) return;
-      curPx += (targetPx - curPx) * 0.085;
-      curPy += (targetPy - curPy) * 0.085;
-      const rx = (-curPy * 6.5).toFixed(2);
-      const ry = (curPx * 8.5).toFixed(2);
-      const tx = (curPx * 6).toFixed(2);
-      const ty = (curPy * 4.5).toFixed(2);
-      envelopeParallaxEl.style.transform =
-        `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0)`;
-
-      const gx = (curPx * 18).toFixed(2);
-      const gy = (curPy * 15).toFixed(2);
-      waxGlintEl.setAttribute('transform', `translate(${gx}, ${gy})`);
-    }
 
     // ---------------------------------------------------------
     // Плавная инерционная прокрутка текста письма + индикатор
@@ -1339,15 +1444,22 @@
     }, { passive: true });
 
     // ---------------------------------------------------------
-    // Звуковая атмосфера: тихая музыкальная шкатулка (Web Audio API)
+    // Живой звук: шкатулка + зимний ветер/винил + аккорд распада
     // ---------------------------------------------------------
     let audioCtx = null;
     let masterGain = null;
     let musicBus = null;
+    let ambienceBus = null;
+    let ambienceStarted = false;
+    let holdAudio = null;
+
     let isMuted = false;
     let musicTimer = null;
     let musicStep = 0;
     let nextNoteTime = 0;
+
+    let preSwellPlayed = false;
+    let dissolveChordPlayed = false;
 
     const SVG_SOUND_ON =
       `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>` +
@@ -1379,25 +1491,25 @@
       if (!audioCtx) {
         audioCtx = new AudioCtx();
         masterGain = audioCtx.createGain();
-        masterGain.gain.value = isMuted ? 0 : 0.24;
+        masterGain.gain.value = isMuted ? 0 : 0.28;
         masterGain.connect(audioCtx.destination);
 
         musicBus = audioCtx.createGain();
-        musicBus.gain.value = 0.85;
+        musicBus.gain.value = 0.82;
 
         const lp = audioCtx.createBiquadFilter();
         lp.type = 'lowpass';
-        lp.frequency.value = 2800;
+        lp.frequency.value = 2850;
 
         const delay = audioCtx.createDelay();
         delay.delayTime.value = 0.34;
         const fb = audioCtx.createGain();
-        fb.gain.value = 0.28;
+        fb.gain.value = 0.30;
         const delayLp = audioCtx.createBiquadFilter();
         delayLp.type = 'lowpass';
-        delayLp.frequency.value = 1900;
+        delayLp.frequency.value = 1850;
         const wet = audioCtx.createGain();
-        wet.gain.value = 0.32;
+        wet.gain.value = 0.36;
 
         musicBus.connect(lp);
         lp.connect(masterGain);
@@ -1408,6 +1520,10 @@
         fb.connect(delay);
         delayLp.connect(wet);
         wet.connect(masterGain);
+
+        ambienceBus = audioCtx.createGain();
+        ambienceBus.gain.value = 0.0001;
+        ambienceBus.connect(masterGain);
       }
       if (audioCtx.state === 'suspended' && !isMuted) {
         audioCtx.resume().catch(() => {});
@@ -1415,8 +1531,149 @@
       return audioCtx;
     }
 
-    function scheduleTone(midi, startAt, dur, vol, type, isBell) {
-      if (!audioCtx || !musicBus) return;
+    // Еле слышный живой фон: мягкий зимний ветер + деликатный треск старого винила
+    function startWarmAmbience() {
+      if (ambienceStarted || !audioCtx || !ambienceBus) return;
+      ambienceStarted = true;
+      const sr = audioCtx.sampleRate;
+
+      // 1) Мягкий зимний ветер (розовый шум с медленно дышащим фильтром)
+      const windLen = sr * 5;
+      const windBuf = audioCtx.createBuffer(1, windLen, sr);
+      const wd = windBuf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < windLen; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        wd[i] = (b0 + b1 + b2 + white * 0.008) * 0.85;
+      }
+      const windSrc = audioCtx.createBufferSource();
+      windSrc.buffer = windBuf;
+      windSrc.loop = true;
+
+      const windBp = audioCtx.createBiquadFilter();
+      windBp.type = 'bandpass';
+      windBp.frequency.value = 320;
+      windBp.Q.value = 0.9;
+
+      const windLfo = audioCtx.createOscillator();
+      windLfo.type = 'sine';
+      windLfo.frequency.value = 0.085;
+      const windLfoGain = audioCtx.createGain();
+      windLfoGain.gain.value = 135;
+      windLfo.connect(windLfoGain);
+      windLfoGain.connect(windBp.frequency);
+      windLfo.start();
+
+      const windGain = audioCtx.createGain();
+      windGain.gain.value = 0.16;
+
+      windSrc.connect(windBp);
+      windBp.connect(windGain);
+      windGain.connect(ambienceBus);
+      windSrc.start();
+
+      // 2) Тёплый редкий треск виниловой пластинки
+      const vinylLen = sr * 4;
+      const vinylBuf = audioCtx.createBuffer(1, vinylLen, sr);
+      const vd = vinylBuf.getChannelData(0);
+      let hiss = 0;
+      for (let i = 0; i < vinylLen; i++) {
+        const w = Math.random() * 2 - 1;
+        hiss = hiss * 0.86 + w * 0.14;
+        let sample = hiss * 0.022;
+        if (Math.random() < 0.00055) {
+          const popAmp = 0.14 + Math.random() * 0.24;
+          sample += (Math.random() < 0.5 ? 1 : -1) * popAmp;
+          if (i + 1 < vinylLen) vd[i + 1] += sample * 0.35;
+        }
+        vd[i] += sample;
+      }
+      const vinylSrc = audioCtx.createBufferSource();
+      vinylSrc.buffer = vinylBuf;
+      vinylSrc.loop = true;
+
+      const vinylHp = audioCtx.createBiquadFilter();
+      vinylHp.type = 'highpass';
+      vinylHp.frequency.value = 1100;
+      const vinylLp = audioCtx.createBiquadFilter();
+      vinylLp.type = 'lowpass';
+      vinylLp.frequency.value = 5200;
+
+      const vinylGain = audioCtx.createGain();
+      vinylGain.gain.value = 0.28;
+
+      vinylSrc.connect(vinylHp);
+      vinylHp.connect(vinylLp);
+      vinylLp.connect(vinylGain);
+      vinylGain.connect(ambienceBus);
+      vinylSrc.start();
+
+      // Плавное появление фона
+      ambienceBus.gain.setTargetAtTime(0.45, audioCtx.currentTime, 1.1);
+    }
+
+    // Мягкий нарастающий звук во время удержания сургучной печати
+    function updateHoldAudio(active, progress) {
+      if (isMuted) {
+        if (holdAudio) stopHoldAudio(true);
+        return;
+      }
+      if (active) {
+        const ctxA = ensureAudio();
+        if (!ctxA || !masterGain) return;
+        const now = ctxA.currentTime;
+        if (!holdAudio) {
+          const o1 = ctxA.createOscillator();
+          const o2 = ctxA.createOscillator();
+          o1.type = 'sine';
+          o2.type = 'triangle';
+          o1.frequency.setValueAtTime(164.8, now);
+          o2.frequency.setValueAtTime(246.9, now);
+
+          const filter = ctxA.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(320, now);
+
+          const g = ctxA.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+
+          o1.connect(filter);
+          o2.connect(filter);
+          filter.connect(g);
+          g.connect(masterGain);
+          o1.start(now);
+          o2.start(now);
+          holdAudio = { o1, o2, filter, g };
+        }
+        const p = Math.max(0, Math.min(1, progress));
+        holdAudio.o1.frequency.setTargetAtTime(164.8 + p * 165, now, 0.05);
+        holdAudio.o2.frequency.setTargetAtTime(246.9 + p * 247, now, 0.05);
+        holdAudio.filter.frequency.setTargetAtTime(320 + p * 1850, now, 0.05);
+        holdAudio.g.gain.setTargetAtTime(0.02 + p * 0.19, now, 0.06);
+      } else if (holdAudio) {
+        stopHoldAudio(false);
+      }
+    }
+
+    function stopHoldAudio(immediate) {
+      if (!holdAudio || !audioCtx) return;
+      const cur = holdAudio;
+      holdAudio = null;
+      const now = audioCtx.currentTime;
+      const tc = immediate ? 0.02 : 0.14;
+      cur.g.gain.cancelScheduledValues(now);
+      cur.g.gain.setTargetAtTime(0.0001, now, tc);
+      setTimeout(() => {
+        try { cur.o1.stop(); cur.o2.stop(); cur.g.disconnect(); } catch (e) {}
+      }, immediate ? 80 : 480);
+    }
+
+    function scheduleTone(midi, startAt, dur, vol, type, isBell, targetBus) {
+      const bus = targetBus || musicBus;
+      if (!audioCtx || !bus) return;
       const freq = midiToFreq(midi);
 
       const osc = audioCtx.createOscillator();
@@ -1425,13 +1682,13 @@
       osc.frequency.setValueAtTime(freq, startAt);
 
       gain.gain.setValueAtTime(0.0001, startAt);
-      gain.gain.linearRampToValueAtTime(vol, startAt + 0.018);
+      gain.gain.linearRampToValueAtTime(vol, startAt + 0.022);
       gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
 
       osc.connect(gain);
-      gain.connect(musicBus);
+      gain.connect(bus);
       osc.start(startAt);
-      osc.stop(startAt + dur + 0.04);
+      osc.stop(startAt + dur + 0.06);
 
       if (isBell) {
         const over = audioCtx.createOscillator();
@@ -1439,12 +1696,12 @@
         over.type = 'sine';
         over.frequency.setValueAtTime(freq * 2, startAt);
         oGain.gain.setValueAtTime(0.0001, startAt);
-        oGain.gain.linearRampToValueAtTime(vol * 0.16, startAt + 0.01);
-        oGain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur * 0.48);
+        oGain.gain.linearRampToValueAtTime(vol * 0.16, startAt + 0.012);
+        oGain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur * 0.5);
         over.connect(oGain);
-        oGain.connect(musicBus);
+        oGain.connect(bus);
         over.start(startAt);
-        over.stop(startAt + dur * 0.55);
+        over.stop(startAt + dur * 0.58);
       }
     }
 
@@ -1454,7 +1711,29 @@
       if (!ctxA || !masterGain) return;
       const now = ctxA.currentTime;
 
-      const len = Math.floor(ctxA.sampleRate * 0.46);
+      // Мягкий хруст слома восковой печати
+      const cLen = Math.floor(ctxA.sampleRate * 0.085);
+      const cBuf = ctxA.createBuffer(1, cLen, ctxA.sampleRate);
+      const cd = cBuf.getChannelData(0);
+      for (let i = 0; i < cLen; i++) {
+        cd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / cLen, 2.8);
+      }
+      const crack = ctxA.createBufferSource();
+      crack.buffer = cBuf;
+      const crackBp = ctxA.createBiquadFilter();
+      crackBp.type = 'bandpass';
+      crackBp.frequency.value = 1850;
+      crackBp.Q.value = 2.0;
+      const crackGain = ctxA.createGain();
+      crackGain.gain.setValueAtTime(0.24, now);
+      crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+      crack.connect(crackBp);
+      crackBp.connect(crackGain);
+      crackGain.connect(masterGain);
+      crack.start(now);
+
+      // Шуршание бумаги при раскрытии конверта
+      const len = Math.floor(ctxA.sampleRate * 0.52);
       const buf = ctxA.createBuffer(1, len, ctxA.sampleRate);
       const data = buf.getChannelData(0);
       let lastOut = 0;
@@ -1466,24 +1745,94 @@
       const noise = ctxA.createBufferSource();
       noise.buffer = buf;
 
-      const bp = audioCtx.createBiquadFilter();
+      const bp = ctxA.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(850, now);
-      bp.frequency.exponentialRampToValueAtTime(2200, now + 0.42);
-      bp.Q.value = 1.25;
+      bp.frequency.setValueAtTime(820, now + 0.04);
+      bp.frequency.exponentialRampToValueAtTime(2400, now + 0.52);
+      bp.Q.value = 1.2;
 
-      const nGain = audioCtx.createGain();
-      nGain.gain.setValueAtTime(0.16, now);
-      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+      const nGain = ctxA.createGain();
+      nGain.gain.setValueAtTime(0.17, now + 0.04);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
 
       noise.connect(bp);
       bp.connect(nGain);
       nGain.connect(masterGain);
-      noise.start(now);
+      noise.start(now + 0.04);
 
-      const chime = [72, 76, 81];
-      chime.forEach((m, idx) => {
-        scheduleTone(m, now + 0.36 + idx * 0.12, 1.8, 0.075, 'sine', true);
+      // Светлый поток нот на взлёте символов
+      [72, 76, 81, 84].forEach((m, idx) => {
+        scheduleTone(m, now + 0.24 + idx * 0.11, 2.0, 0.075, 'sine', true);
+      });
+    }
+
+    // Нежное нарастание перед самим распадом (t = 9.4s -> 10.6s)
+    function playPreDissolveSwell() {
+      if (isMuted || !audioCtx || !masterGain || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      const freqs = [261.63, 329.63, 440.0];
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(260, now);
+      lp.frequency.exponentialRampToValueAtTime(1450, now + 1.22);
+
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.16, now + 1.18);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.55);
+
+      lp.connect(g);
+      g.connect(masterGain);
+
+      freqs.forEach((f) => {
+        const o = audioCtx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, now);
+        o.connect(lp);
+        o.start(now);
+        o.stop(now + 1.62);
+      });
+    }
+
+    // Общий тёплый музыкальный аккорд-подъём ровно в секунду распада розы (t = 10.6s)
+    function playDissolveChord() {
+      if (isMuted || !audioCtx || !masterGain || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+
+      const padFilter = audioCtx.createBiquadFilter();
+      padFilter.type = 'lowpass';
+      padFilter.frequency.setValueAtTime(340, now);
+      padFilter.frequency.exponentialRampToValueAtTime(1650, now + 0.55);
+      padFilter.frequency.exponentialRampToValueAtTime(520, now + 4.4);
+
+      const padGain = audioCtx.createGain();
+      padGain.gain.setValueAtTime(0.0001, now);
+      padGain.gain.linearRampToValueAtTime(0.32, now + 0.28);
+      padGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.8);
+
+      padFilter.connect(padGain);
+      padGain.connect(masterGain);
+
+      // Fmaj9 — светлое, тёплое, немного сказочное звучание
+      const chordMidi = [41, 48, 53, 57, 60, 64, 67];
+      chordMidi.forEach((m, i) => {
+        const baseFreq = midiToFreq(m);
+        const o = audioCtx.createOscillator();
+        o.type = i < 2 ? 'sine' : 'triangle';
+        o.frequency.setValueAtTime(baseFreq, now);
+        o.detune.setValueAtTime((i % 2 === 0 ? -1 : 1) * 3.5, now);
+        const vg = audioCtx.createGain();
+        vg.gain.value = i < 2 ? 0.34 : 0.2;
+        o.connect(vg);
+        vg.connect(padFilter);
+        o.start(now);
+        o.stop(now + 5.0);
+      });
+
+      // Искристый каскад колокольчиков поверх аккорда
+      const arp = [69, 72, 76, 79, 84, 88];
+      arp.forEach((m, idx) => {
+        scheduleTone(m, now + idx * 0.095, 2.8 - idx * 0.14, 0.088 - idx * 0.007, 'sine', true);
       });
     }
 
@@ -1516,8 +1865,8 @@
           const bar = MELODY_BARS[barIdx];
 
           if (beatInBar === 0) {
-            scheduleTone(bar.bass, nextNoteTime, 3.1, 0.11, 'sine', false);
-            scheduleTone(bar.mid, nextNoteTime + 0.04, 2.5, 0.055, 'triangle', false);
+            scheduleTone(bar.bass, nextNoteTime, 3.1, 0.105, 'sine', false);
+            scheduleTone(bar.mid, nextNoteTime + 0.04, 2.5, 0.05, 'triangle', false);
           }
 
           const chord = bar.notes[beatInBar];
@@ -1527,7 +1876,7 @@
               chord[i],
               nextNoteTime + i * 0.03,
               i === 0 ? 1.9 : 1.45,
-              0.11 * accent * (i === 0 ? 1 : 0.65),
+              0.105 * accent * (i === 0 ? 1 : 0.65),
               'sine',
               true
             );
@@ -1554,14 +1903,16 @@
       soundIcon.innerHTML = isMuted ? SVG_SOUND_OFF : SVG_SOUND_ON;
 
       if (isMuted) {
+        stopHoldAudio(true);
         if (audioCtx && masterGain) {
           masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
         }
       } else {
         const ctxA = ensureAudio();
         if (ctxA && masterGain) {
-          masterGain.gain.setTargetAtTime(0.24, ctxA.currentTime, 0.12);
+          masterGain.gain.setTargetAtTime(0.28, ctxA.currentTime, 0.12);
           if (started) {
+            startWarmAmbience();
             nextNoteTime = ctxA.currentTime + 0.12;
             startMusicLoop();
           }
@@ -1572,6 +1923,7 @@
     document.addEventListener('visibilitychange', () => {
       if (!audioCtx) return;
       if (document.hidden) {
+        stopHoldAudio(true);
         if (audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
       } else if (!isMuted && started) {
         audioCtx.resume().then(() => {
@@ -1644,7 +1996,259 @@
     });
 
     // ---------------------------------------------------------
+    // Частицы взлома печати и потока символов из открытого конверта
+    // ---------------------------------------------------------
+    const envFxParticles = [];
+
+    function spawnSealBreakBurst() {
+      const r = envSealEl.getBoundingClientRect();
+      const cx = r.left + r.width * 0.5;
+      const cy = r.top + r.height * 0.5;
+
+      // Осколки сургуча + золотые и фиолетовые искры
+      for (let i = 0; i < 48; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const speed = 55 + Math.random() * 195;
+        const isWax = i < 18;
+        envFxParticles.push({
+          x: cx + (Math.random() - 0.5) * 14,
+          y: cy + (Math.random() - 0.5) * 14,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed - 35,
+          gravity: isWax ? 240 : -20,
+          r: isWax ? (150 + Math.random() * 45) : (i % 2 === 0 ? 255 : 226),
+          g: isWax ? (18 + Math.random() * 25) : (i % 2 === 0 ? 228 : 148),
+          b: isWax ? (28 + Math.random() * 22) : (i % 2 === 0 ? 185 : 255),
+          size: isWax ? (2.2 + Math.random() * 2.5) : (1.8 + Math.random() * 2.6),
+          age: 0,
+          life: isWax ? (0.55 + Math.random() * 0.45) : (0.75 + Math.random() * 0.75),
+          glyph: null
+        });
+      }
+    }
+
+    function spawnEnvelopeLetterStream() {
+      const r = envelopeEl.getBoundingClientRect();
+      const cx = r.left + r.width * 0.5;
+      const cy = r.top + r.height * 0.34;
+      for (let i = 0; i < 52; i++) {
+        const ch = LOVE_CHARS[i % LOVE_CHARS.length];
+        const spread = (Math.random() - 0.5) * 1.15;
+        const speed = 135 + Math.random() * 180;
+        const gold = Math.random() < 0.24;
+        envFxParticles.push({
+          x: cx + (Math.random() - 0.5) * 110,
+          y: cy + (Math.random() - 0.5) * 18,
+          vx: Math.sin(spread) * speed * 0.65,
+          vy: -Math.cos(spread) * speed * 0.92 - 40,
+          gravity: -18,
+          swirl: (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 3.0),
+          phase: Math.random() * Math.PI * 2,
+          r: gold ? 255 : 230,
+          g: gold ? 226 : 156,
+          b: gold ? 148 : 255,
+          size: 10 + Math.random() * 5,
+          age: -Math.random() * 0.32,
+          life: 1.05 + Math.random() * 0.75,
+          glyph: ch
+        });
+      }
+    }
+
+    function updateEnvFx(dtSec, now) {
+      if (envelopeHidden) return;
+      envFxCtx.clearRect(0, 0, W, H);
+      if (!envFxParticles.length) return;
+
+      envFxCtx.save();
+      envFxCtx.globalCompositeOperation = 'lighter';
+      envFxCtx.textAlign = 'center';
+      envFxCtx.textBaseline = 'middle';
+
+      for (let i = envFxParticles.length - 1; i >= 0; i--) {
+        const p = envFxParticles[i];
+        p.age += dtSec;
+        if (p.age < 0) continue;
+        if (p.age >= p.life) {
+          envFxParticles.splice(i, 1);
+          continue;
+        }
+        const prog = p.age / p.life;
+        if (p.swirl) {
+          p.vx += Math.sin(now * 0.008 + p.phase) * p.swirl * 18 * dtSec;
+        }
+        p.vy += p.gravity * dtSec;
+        p.x += p.vx * dtSec;
+        p.y += p.vy * dtSec;
+
+        const alpha = Math.pow(1 - prog, 1.15);
+        if (p.glyph) {
+          envFxCtx.font = `700 ${p.size.toFixed(1)}px "JetBrains Mono", Consolas, monospace`;
+          envFxCtx.fillStyle = `rgba(${p.r},${p.g},${p.b},${(alpha * 0.92).toFixed(3)})`;
+          envFxCtx.fillText(p.glyph, p.x, p.y);
+        } else {
+          const rad = p.size * (1 - prog * 0.35);
+          const g = envFxCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 3.0);
+          g.addColorStop(0, `rgba(${p.r},${p.g},${p.b},${alpha.toFixed(3)})`);
+          g.addColorStop(1, `rgba(${p.r},${p.g},${p.b},0)`);
+          envFxCtx.fillStyle = g;
+          envFxCtx.beginPath();
+          envFxCtx.arc(p.x, p.y, rad * 3.0, 0, Math.PI * 2);
+          envFxCtx.fill();
+        }
+      }
+      envFxCtx.restore();
+    }
+
+    // ---------------------------------------------------------
+    // Логика удержания печати и открытия конверта
+    // ---------------------------------------------------------
+    function beginHold(e) {
+      if (envelopeOpened || envelopeHidden) return;
+      if (e.target.closest('.sound-btn')) return;
+      if (e.type === 'pointerdown' && e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      if (!isMuted) ensureAudio();
+      isHolding = true;
+      holdStartMs = performance.now() - holdProgress * HOLD_DURATION_SEC * 1000;
+      if (nudgeTimer) { clearTimeout(nudgeTimer); nudgeTimer = null; }
+      envelopeHintEl.classList.remove('nudge');
+      envelopeHintEl.classList.add('holding');
+      envelopeHintEl.textContent = 'Ещё мгновение...';
+      sealChargeRingEl.classList.add('active');
+    }
+
+    function cancelHold() {
+      if (!isHolding || envelopeOpened) return;
+      isHolding = false;
+      envelopeHintEl.classList.remove('holding');
+      updateHoldAudio(false, 0);
+      if (holdProgress > 0.04 && holdProgress < 0.96) {
+        envSealEl.classList.remove('tap-pulse');
+        void envSealEl.offsetWidth;
+        envSealEl.classList.add('tap-pulse');
+        envelopeHintEl.classList.add('nudge');
+        envelopeHintEl.textContent = 'Подержи чуть дольше...';
+        if (nudgeTimer) clearTimeout(nudgeTimer);
+        nudgeTimer = setTimeout(() => {
+          if (!isHolding && !envelopeOpened) {
+            envelopeHintEl.classList.remove('nudge');
+            envelopeHintEl.textContent = 'Удерживай печать, чтобы открыть';
+          }
+        }, 1600);
+      } else {
+        envelopeHintEl.textContent = 'Удерживай печать, чтобы открыть';
+      }
+    }
+
+    envelopeOverlay.addEventListener('pointerdown', beginHold, { passive: false });
+    window.addEventListener('pointerup', cancelHold);
+    window.addEventListener('pointercancel', cancelHold);
+    envelopeOverlay.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    function updateEnvelopeParallaxAndHold(dtSec, now) {
+      if (envelopeHidden) return;
+
+      curPx += (targetPx - curPx) * 0.075;
+      curPy += (targetPy - curPy) * 0.075;
+
+      const idleX = envelopeOpened ? 0 : Math.sin(now * 0.0011) * 1.4;
+      const idleY = envelopeOpened ? 0 : Math.cos(now * 0.0014) * 3.8;
+
+      if (!envelopeOpened) {
+        if (isHolding) {
+          holdProgress = Math.min(1, (now - holdStartMs) / (HOLD_DURATION_SEC * 1000));
+          updateHoldAudio(true, holdProgress);
+          if (holdProgress >= 0.34 && !holdTick1) { holdTick1 = true; vibrate(10); }
+          if (holdProgress >= 0.72 && !holdTick2) { holdTick2 = true; vibrate(14); }
+          if (holdProgress >= 1) {
+            triggerEnvelopeOpen();
+          }
+        } else if (holdProgress > 0) {
+          holdProgress = Math.max(0, holdProgress - dtSec * 1.9);
+          if (holdProgress <= 0.01) {
+            holdProgress = 0;
+            holdTick1 = false;
+            holdTick2 = false;
+            sealChargeRingEl.classList.remove('active');
+          }
+        }
+
+        const dashOff = RING_CIRCUMFERENCE * (1 - holdProgress);
+        sealChargeArcEl.setAttribute('stroke-dashoffset', dashOff.toFixed(2));
+        sealGlowEl.style.opacity = (holdProgress * 0.96).toFixed(3);
+        sealGlowEl.style.transform = `translate(-50%, -50%) scale(${(0.55 + holdProgress * 0.72).toFixed(3)})`;
+
+        const shakeAmt = holdProgress > 0.45 ? ((holdProgress - 0.45) / 0.55) * 2.2 : 0;
+        const sx = shakeAmt ? ((Math.random() - 0.5) * shakeAmt * 2).toFixed(2) : 0;
+        const sy = shakeAmt ? ((Math.random() - 0.5) * shakeAmt * 2).toFixed(2) : 0;
+        const sc = (1 + holdProgress * 0.065).toFixed(3);
+        envSealEl.style.transform = `translate(calc(-50% + ${sx}px), calc(-50% + ${sy}px)) scale(${sc})`;
+      } else {
+        sealGlowEl.style.opacity = '0';
+      }
+
+      const mult = envelopeOpened ? 0.25 : 1.0;
+      const rx = (-curPy * 6.8 * mult).toFixed(2);
+      const ry = (curPx * 9.0 * mult).toFixed(2);
+      const tx = (curPx * 6.5 * mult + idleX).toFixed(2);
+      const ty = (curPy * 4.5 * mult + idleY).toFixed(2);
+      envelopeParallaxEl.style.transform =
+        `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0)`;
+
+      const gx = (curPx * 18).toFixed(2);
+      const gy = (curPy * 15).toFixed(2);
+      waxGlintEl.setAttribute('transform', `translate(${gx}, ${gy})`);
+    }
+
+    function triggerEnvelopeOpen() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      isHolding = false;
+      updateHoldAudio(false, 0);
+      vibrate([24, 34, 18]);
+      envelopeHintEl.classList.remove('holding', 'nudge');
+      envelopeHintEl.classList.add('fade-out');
+      sealChargeRingEl.classList.remove('active');
+
+      spawnSealBreakBurst();
+      playEnvelopeSound();
+      envelopeEl.classList.add('open');
+
+      setTimeout(() => {
+        spawnEnvelopeLetterStream();
+      }, 480);
+
+      setTimeout(() => {
+        envelopeOverlay.classList.add('hide');
+        titleEl.classList.add('show');
+        codeBoxEl.classList.add('show');
+        layoutRose();
+
+        started = true;
+        phase = 'playing';
+        vortexReady = false;
+        dissolvedSnapshot = false;
+        preSwellPlayed = false;
+        dissolveChordPlayed = false;
+        ghostStartedAt = null;
+        startTime = performance.now();
+
+        if (!isMuted) {
+          ensureAudio();
+          startWarmAmbience();
+          startMusicLoop();
+        }
+        setTimeout(() => {
+          envelopeHidden = true;
+          envFxParticles.length = 0;
+        }, 1150);
+      }, 1550);
+    }
+
+    // ---------------------------------------------------------
     // Параметры сверхплотной микро-матрицы розы (Direct ImageData)
+    // Роза полностью сохранена без изменений внешнего вида
     // ---------------------------------------------------------
     const GCOLS = 140;
     const GROWS = 136;
@@ -1802,8 +2406,11 @@
     let roseBoxW = 380, roseBoxH = 369;
     let roseX0 = 0, roseY0 = 0, gapCenterY = 300;
 
-    const bokehPetals = [];
-    const snowflakes = [];
+    // Два плана глубины: задний (на #c) и передний ПОВЕРХ письма (на #fgCanvas)
+    const bokehPetalsBack = [];
+    const snowflakesBack = [];
+    const bokehFront = [];
+    const snowflakesFront = [];
     const tapSparks = [];
 
     const SPARK_COLORS = [
@@ -1837,63 +2444,56 @@
       playSparklePing();
     }
 
-    function updateAndDrawTapSparks(dtSec, now) {
-      if (!tapSparks.length) return;
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = tapSparks.length - 1; i >= 0; i--) {
-        const s = tapSparks[i];
-        s.age += dtSec;
-        if (s.age >= s.life) {
-          tapSparks.splice(i, 1);
-          continue;
-        }
-        const drag = Math.pow(0.94, dtSec * 60);
-        s.vx *= drag;
-        s.vy = s.vy * drag - 12 * dtSec;
-        s.x += s.vx * dtSec;
-        s.y += s.vy * dtSec;
-
-        const prog = s.age / s.life;
-        const twinkle = 0.72 + 0.28 * Math.sin(now * 0.016 + s.phase);
-        const alpha = Math.pow(1 - prog, 1.3) * twinkle;
-        const rad = s.size * (1 - prog * 0.45);
-
-        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad * 3.8);
-        g.addColorStop(0, `rgba(${s.r},${s.g},${s.b},${alpha.toFixed(3)})`);
-        g.addColorStop(0.35, `rgba(${s.r},${s.g},${s.b},${(alpha * 0.45).toFixed(3)})`);
-        g.addColorStop(1, `rgba(${s.r},${s.g},${s.b},0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, rad * 3.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
     function initAmbient() {
-      bokehPetals.length = 0;
-      for (let i = 0; i < 11; i++) {
-        bokehPetals.push({
+      bokehPetalsBack.length = 0;
+      for (let i = 0; i < 12; i++) {
+        bokehPetalsBack.push({
           x: Math.random() * W,
           y: Math.random() * H,
-          rx: Math.random() * 14 + 7,
-          ry: Math.random() * 6 + 3.5,
+          rx: Math.random() * 15 + 7,
+          ry: Math.random() * 6.5 + 3.5,
           rot: Math.random() * Math.PI,
-          speedY: Math.random() * 0.25 + 0.08,
+          speedY: Math.random() * 0.24 + 0.08,
           drift: (Math.random() - 0.5) * 0.22,
           phase: Math.random() * Math.PI * 2,
           alpha: Math.random() * 0.22 + 0.08
         });
       }
-      snowflakes.length = 0;
-      for (let i = 0; i < 42; i++) {
-        snowflakes.push({
+      snowflakesBack.length = 0;
+      for (let i = 0; i < 44; i++) {
+        snowflakesBack.push({
           x: Math.random() * W, y: Math.random() * H,
-          r: Math.random() * 1.4 + 0.45,
-          speedY: Math.random() * 0.55 + 0.2,
-          drift: (Math.random() - 0.5) * 0.3,
-          alpha: Math.random() * 0.32 + 0.1,
+          r: Math.random() * 1.45 + 0.45,
+          speedY: Math.random() * 0.52 + 0.18,
+          drift: (Math.random() - 0.5) * 0.28,
+          alpha: Math.random() * 0.34 + 0.1,
+          wobble: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Передний план: крупные мягкие блики и ближние снежинки (пролетают поверх письма)
+      bokehFront.length = 0;
+      for (let i = 0; i < 6; i++) {
+        bokehFront.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 20 + 13,
+          speedY: Math.random() * 0.44 + 0.24,
+          drift: (Math.random() - 0.5) * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.11 + 0.055,
+          warm: i % 3 === 0
+        });
+      }
+      snowflakesFront.length = 0;
+      for (let i = 0; i < 12; i++) {
+        snowflakesFront.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.9 + 1.35,
+          speedY: Math.random() * 0.85 + 0.55,
+          drift: (Math.random() - 0.5) * 0.48,
+          alpha: Math.random() * 0.22 + 0.12,
           wobble: Math.random() * Math.PI * 2
         });
       }
@@ -1928,6 +2528,18 @@
       canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      fgCanvas.width = Math.floor(W * dpr);
+      fgCanvas.height = Math.floor(H * dpr);
+      fgCanvas.style.width = W + 'px';
+      fgCanvas.style.height = H + 'px';
+      fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      envFxCanvas.width = Math.floor(W * dpr);
+      envFxCanvas.height = Math.floor(H * dpr);
+      envFxCanvas.style.width = W + 'px';
+      envFxCanvas.style.height = H + 'px';
+      envFxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
       dW = Math.max(200, Math.min(480, Math.round(W * 0.72)));
       dH = Math.max(240, Math.round(dW * (H / Math.max(1, W))));
       dissolveCanvas.width = dW;
@@ -1957,36 +2569,14 @@
     let started = false;
     let phase = 'waiting';
     let startTime = null;
-    let envelopeOpened = false;
     let dissolvedSnapshot = false;
+    let vortexReady = false;
     let lastActiveLine = -1;
     let lastTitleLen = -1;
     let lastFrameNow = performance.now();
 
-    function openEnvelope() {
-      if (envelopeOpened) return;
-      envelopeOpened = true;
-      targetPx = 0;
-      targetPy = 0;
-      vibrate(25);
-      playEnvelopeSound();
-      envelopeEl.classList.add('open');
-      setTimeout(() => {
-        envelopeOverlay.classList.add('hide');
-        titleEl.classList.add('show');
-        codeBoxEl.classList.add('show');
-        layoutRose();
-        started = true;
-        phase = 'playing';
-        startTime = performance.now();
-        if (!isMuted) {
-          ensureAudio();
-          startMusicLoop();
-        }
-        setTimeout(() => { envelopeHidden = true; }, 1050);
-      }, 1600);
-    }
-    envelopeOverlay.addEventListener('click', openEnvelope);
+    let ghostStartedAt = null;
+    let lastGhostBuild = 0;
 
     function replayAnimation() {
       vibrate(12);
@@ -1997,8 +2587,14 @@
       greetingStageEl.classList.remove('visible');
       greetingEl.scrollTop = 0;
       titleCursorEl.classList.remove('hidden');
+
       dissolvedSnapshot = false;
+      vortexReady = false;
+      preSwellPlayed = false;
+      dissolveChordPlayed = false;
+      ghostStartedAt = null;
       lastTitleLen = -1;
+
       if (lastActiveLine >= 0 && lineEls[lastActiveLine]) {
         lineEls[lastActiveLine].classList.remove('active');
       }
@@ -2028,16 +2624,44 @@
       return 1 - Math.pow(1 - x, 3);
     }
 
-    function drawAmbient(now) {
-      for (let i = 0; i < bokehPetals.length; i++) {
-        const b = bokehPetals[i];
+    // Мягкий объёмный свет позади сцены (глубина атмосферы)
+    function drawAmbientAurora(now) {
+      const shiftX = curPx * 28 + Math.sin(now * 0.00028) * 34;
+      const shiftY = curPy * 18 + Math.cos(now * 0.00022) * 24;
+      const cx = W * 0.5 + shiftX;
+      const cy = gapCenterY + shiftY;
+      const r1 = Math.max(W, H) * 0.52;
+
+      const g1 = ctx.createRadialGradient(cx, cy, 0, cx, cy, r1);
+      g1.addColorStop(0, 'rgba(130, 38, 198, 0.14)');
+      g1.addColorStop(0.45, 'rgba(72, 16, 118, 0.08)');
+      g1.addColorStop(1, 'rgba(12, 2, 24, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, W, H);
+
+      const g2x = W * 0.28 + Math.cos(now * 0.00031) * 48 - curPx * 18;
+      const g2y = H * 0.28 + Math.sin(now * 0.00026) * 28 - curPy * 14;
+      const g2 = ctx.createRadialGradient(g2x, g2y, 0, g2x, g2y, Math.max(W, H) * 0.36);
+      g2.addColorStop(0, 'rgba(192, 68, 168, 0.075)');
+      g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawAmbientBack(now) {
+      drawAmbientAurora(now);
+      const pxOff = curPx * 8;
+      const pyOff = curPy * 5;
+
+      for (let i = 0; i < bokehPetalsBack.length; i++) {
+        const b = bokehPetalsBack[i];
         b.y += b.speedY;
         b.x += b.drift + Math.sin(now * 0.0007 + b.phase) * 0.16;
-        if (b.y > H + 30) { b.y = -30; b.x = Math.random() * W; }
-        if (b.x > W + 30) b.x = -30;
-        if (b.x < -30) b.x = W + 30;
+        if (b.y > H + 36) { b.y = -36; b.x = Math.random() * W; }
+        if (b.x > W + 36) b.x = -36;
+        if (b.x < -36) b.x = W + 36;
         ctx.save();
-        ctx.translate(b.x, b.y);
+        ctx.translate(b.x + pxOff * 0.45, b.y + pyOff * 0.45);
         ctx.rotate(b.rot + Math.sin(now * 0.0008 + b.phase) * 0.25);
         ctx.scale(1, b.ry / b.rx);
         const g = ctx.createRadialGradient(0, 0, 0, 0, 0, b.rx);
@@ -2050,26 +2674,124 @@
         ctx.fill();
         ctx.restore();
       }
-      for (let i = 0; i < snowflakes.length; i++) {
-        const f = snowflakes[i];
+      for (let i = 0; i < snowflakesBack.length; i++) {
+        const f = snowflakesBack[i];
         f.y += f.speedY;
         f.x += f.drift + Math.sin(now * 0.001 + f.wobble) * 0.18;
-        if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
-        if (f.x > W + 5) f.x = -5;
-        if (f.x < -5) f.x = W + 5;
+        if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+        if (f.x > W + 6) f.x = -6;
+        if (f.x < -6) f.x = W + 6;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.arc(f.x + pxOff * 0.25, f.y + pyOff * 0.25, f.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(244, 232, 255, ${f.alpha})`;
         ctx.fill();
       }
     }
 
-    function drawRoseBackdrop(strength) {
-      if (strength <= 0.01) return;
-      const rAura = Math.max(roseBoxW, roseBoxH) * 0.62;
+    // Передний план глубины: рисуется поверх карточки письма + искры от тапов
+    function drawAmbientFrontAndSparks(dtSec, now) {
+      fgCtx.clearRect(0, 0, W, H);
+      const pxOff = -curPx * 18;
+      const pyOff = -curPy * 12;
+
+      fgCtx.save();
+      fgCtx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < bokehFront.length; i++) {
+        const b = bokehFront[i];
+        b.y += b.speedY;
+        b.x += b.drift + Math.sin(now * 0.0006 + b.phase) * 0.26;
+        if (b.y > H + 48) { b.y = -48; b.x = Math.random() * W; }
+        if (b.x > W + 48) b.x = -48;
+        if (b.x < -48) b.x = W + 48;
+
+        const bx = b.x + pxOff;
+        const by = b.y + pyOff;
+        const g = fgCtx.createRadialGradient(bx, by, 0, bx, by, b.r);
+        if (b.warm) {
+          g.addColorStop(0, `rgba(255, 224, 178, ${b.alpha.toFixed(3)})`);
+          g.addColorStop(0.5, `rgba(232, 162, 225, ${(b.alpha * 0.36).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+        } else {
+          g.addColorStop(0, `rgba(230, 168, 255, ${b.alpha.toFixed(3)})`);
+          g.addColorStop(0.5, `rgba(176, 86, 238, ${(b.alpha * 0.35).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+        }
+        fgCtx.fillStyle = g;
+        fgCtx.beginPath();
+        fgCtx.arc(bx, by, b.r, 0, Math.PI * 2);
+        fgCtx.fill();
+      }
+      fgCtx.restore();
+
+      for (let i = 0; i < snowflakesFront.length; i++) {
+        const f = snowflakesFront[i];
+        f.y += f.speedY;
+        f.x += f.drift + Math.sin(now * 0.0012 + f.wobble) * 0.32;
+        if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+        if (f.x > W + 10) f.x = -10;
+        if (f.x < -10) f.x = W + 10;
+
+        const fx = f.x + pxOff * 0.72;
+        const fy = f.y + pyOff * 0.72;
+        const g = fgCtx.createRadialGradient(fx, fy, 0, fx, fy, f.r * 2.1);
+        g.addColorStop(0, `rgba(252, 244, 255, ${f.alpha.toFixed(3)})`);
+        g.addColorStop(0.45, `rgba(238, 214, 255, ${(f.alpha * 0.4).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(238, 214, 255, 0)');
+        fgCtx.fillStyle = g;
+        fgCtx.beginPath();
+        fgCtx.arc(fx, fy, f.r * 2.1, 0, Math.PI * 2);
+        fgCtx.fill();
+      }
+
+      if (tapSparks.length) {
+        fgCtx.save();
+        fgCtx.globalCompositeOperation = 'lighter';
+        for (let i = tapSparks.length - 1; i >= 0; i--) {
+          const s = tapSparks[i];
+          s.age += dtSec;
+          if (s.age >= s.life) {
+            tapSparks.splice(i, 1);
+            continue;
+          }
+          const drag = Math.pow(0.94, dtSec * 60);
+          s.vx *= drag;
+          s.vy = s.vy * drag - 12 * dtSec;
+          s.x += s.vx * dtSec;
+          s.y += s.vy * dtSec;
+
+          const prog = s.age / s.life;
+          const twinkle = 0.72 + 0.28 * Math.sin(now * 0.016 + s.phase);
+          const alpha = Math.pow(1 - prog, 1.3) * twinkle;
+          const rad = s.size * (1 - prog * 0.45);
+
+          const g = fgCtx.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad * 3.8);
+          g.addColorStop(0, `rgba(${s.r},${s.g},${s.b},${alpha.toFixed(3)})`);
+          g.addColorStop(0.35, `rgba(${s.r},${s.g},${s.b},${(alpha * 0.45).toFixed(3)})`);
+          g.addColorStop(1, `rgba(${s.r},${s.g},${s.b},0)`);
+          fgCtx.fillStyle = g;
+          fgCtx.beginPath();
+          fgCtx.arc(s.x, s.y, rad * 3.8, 0, Math.PI * 2);
+          fgCtx.fill();
+        }
+        fgCtx.restore();
+      }
+    }
+
+    // Двигаем тёплый отблеск по оборванному листу бумаги
+    function updatePaperLight(now) {
+      if (!greetingStageEl.classList.contains('visible')) return;
+      const sx = 50 + Math.sin(now * 0.00055) * 26 + curPx * 18;
+      const sy = 38 + Math.cos(now * 0.00043) * 22 + curPy * 16;
+      paperSheetEl.style.setProperty('--sheen-x', `${sx.toFixed(1)}%`);
+      paperSheetEl.style.setProperty('--sheen-y', `${sy.toFixed(1)}%`);
+    }
+
+    function drawRoseBackdrop(strength, pulseExtra) {
+      if (strength <= 0.01 && !pulseExtra) return;
+      const rAura = Math.max(roseBoxW, roseBoxH) * (0.64 + (pulseExtra || 0) * 0.34);
       const g = ctx.createRadialGradient(W * 0.5, gapCenterY, 0, W * 0.5, gapCenterY, rAura);
-      g.addColorStop(0, `rgba(162, 48, 240, ${(0.28 * strength).toFixed(3)})`);
-      g.addColorStop(0.52, `rgba(98, 18, 158, ${(0.12 * strength).toFixed(3)})`);
+      g.addColorStop(0, `rgba(196, 86, 255, ${Math.min(0.65, 0.28 * strength + (pulseExtra || 0) * 0.22).toFixed(3)})`);
+      g.addColorStop(0.48, `rgba(104, 22, 168, ${Math.min(0.4, 0.14 * strength + (pulseExtra || 0) * 0.12).toFixed(3)})`);
       g.addColorStop(1, 'rgba(40, 6, 70, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -2077,18 +2799,37 @@
       ctx.fill();
     }
 
-    function buildRoseFrame(t) {
+    function drawDissolveFlash(dt) {
+      if (dt < 0 || dt > 1.75) return;
+      const p = dt / 1.75;
+      const alpha = Math.pow(1 - p, 2.2) * 0.34;
+      const radius = Math.max(roseBoxW, roseBoxH) * (0.28 + easeOutCubic(p) * 0.88);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(W * 0.5, gapCenterY, 0, W * 0.5, gapCenterY, radius);
+      g.addColorStop(0, `rgba(255, 232, 200, ${alpha.toFixed(3)})`);
+      g.addColorStop(0.32, `rgba(220, 128, 255, ${(alpha * 0.65).toFixed(3)})`);
+      g.addColorStop(0.68, `rgba(148, 42, 224, ${(alpha * 0.25).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(W * 0.5, gapCenterY, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function buildRoseFrame(t, opts) {
       zbuf.fill(-1e9);
       fillMask.fill(0);
 
-      const bloom = ease((t - 0.15) / 3.1);
-      const popScale = 0.14 + 0.86 * easeOutCubic(t / 2.05);
-      const fadeIn = ease(t / 0.65);
+      const bloom = opts && opts.bloom !== undefined ? opts.bloom : ease((t - 0.15) / 3.1);
+      const popScale = opts && opts.popScale !== undefined ? opts.popScale : (0.14 + 0.86 * easeOutCubic(t / 2.05));
+      const fadeIn = opts && opts.fadeIn !== undefined ? opts.fadeIn : ease(t / 0.65);
 
-      const yaw = t * 0.42;
+      const yaw = opts && opts.yaw !== undefined ? opts.yaw : (t * 0.42);
       const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
 
-      const pitch = 0.34 + 0.16 * (0.5 - 0.5 * Math.cos(t * 0.48)) + 0.04 * Math.sin(t * 0.72);
+      const pitch = opts && opts.pitch !== undefined ? opts.pitch : (0.34 + 0.16 * (0.5 - 0.5 * Math.cos(t * 0.48)) + 0.04 * Math.sin(t * 0.72));
       const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
 
       const lLen = Math.hypot(-0.45, -0.58, 0.68);
@@ -2327,36 +3068,276 @@
       roseCtx.putImageData(roseImg, 0, 0);
     }
 
-    function blitRoseWithGlow(glowStrength) {
+    function blitRoseWithGlow(glowStrength, alphaScale, sizeScale) {
       glowMidCtx.clearRect(0, 0, glowMid.width, glowMid.height);
       glowMidCtx.drawImage(roseCanvas, 0, 0, glowMid.width, glowMid.height);
 
       glowWideCtx.clearRect(0, 0, glowWide.width, glowWide.height);
       glowWideCtx.drawImage(glowMid, 0, 0, glowWide.width, glowWide.height);
 
+      const s = sizeScale || 1;
+      const a = alphaScale !== undefined ? alphaScale : 1;
+      const w = roseBoxW * s;
+      const h = roseBoxH * s;
+      const x = (W - w) * 0.5;
+      const y = gapCenterY - h * 0.5;
+
       ctx.save();
       ctx.imageSmoothingEnabled = true;
 
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.44 * glowStrength;
-      ctx.drawImage(glowWide, roseX0, roseY0, roseBoxW, roseBoxH);
+      ctx.globalAlpha = 0.44 * glowStrength * a;
+      ctx.drawImage(glowWide, x, y, w, h);
 
-      ctx.globalAlpha = 0.36 * glowStrength;
-      ctx.drawImage(glowMid, roseX0, roseY0, roseBoxW, roseBoxH);
+      ctx.globalAlpha = 0.36 * glowStrength * a;
+      ctx.drawImage(glowMid, x, y, w, h);
 
       ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
-      ctx.drawImage(roseCanvas, roseX0, roseY0, roseBoxW, roseBoxH);
+      ctx.globalAlpha = a;
+      ctx.drawImage(roseCanvas, x, y, w, h);
 
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.14 * glowStrength;
-      ctx.drawImage(glowMid, roseX0, roseY0, roseBoxW, roseBoxH);
+      ctx.globalAlpha = 0.14 * glowStrength * a;
+      ctx.drawImage(glowMid, x, y, w, h);
 
       ctx.restore();
     }
 
+    // Призрачный силуэт вращающейся розы за письмом (экономичный рендер ~26 FPS)
+    function drawGhostRose(now, ghostFade) {
+      if (ghostFade <= 0.005) return;
+      if (ghostStartedAt === null) ghostStartedAt = now;
+      const elapsed = (now - ghostStartedAt) / 1000;
+      if (now - lastGhostBuild > 38) {
+        lastGhostBuild = now;
+        buildRoseFrame(10.6, {
+          bloom: 1.0,
+          popScale: 1.0,
+          fadeIn: 1.0,
+          yaw: 10.6 * 0.42 + elapsed * 0.16,
+          pitch: 0.38 + 0.08 * Math.sin(elapsed * 0.35)
+        });
+      }
+      const breathe = 0.92 + 0.08 * Math.sin(now * 0.0012);
+      blitRoseWithGlow(1.15, 0.21 * ghostFade * breathe, 1.14);
+    }
+
+    // ---------------------------------------------------------
+    // 3D-вихрь сборки розы из вылетевших символов «ялюблютебя»
+    // ---------------------------------------------------------
+    let vCount = 0;
+    let vTxNorm, vTyNorm, vSwirlAmp, vTurns, vDelay, vDur, vR, vG, vB, vSize, vStartAng, vStartOffX;
+    let vGlyphs = [];
+
+    function prepareVortexSnapshot() {
+      buildRoseFrame(2.35, { fadeIn: 1.0 });
+
+      const indices = [];
+      for (let sy = 0; sy < GROWS; sy += 1) {
+        const rowOff = sy * GCOLS;
+        for (let sx = 0; sx < GCOLS; sx += 1) {
+          const gIdx = rowOff + sx;
+          if (!fillMask[gIdx]) continue;
+          if (brBuf[gIdx] < 0.08) continue;
+          if (Math.random() < 0.62) continue;
+          indices.push(gIdx);
+        }
+      }
+
+      const cap = indices.length;
+      vCount = cap;
+      vTxNorm = new Float32Array(cap);
+      vTyNorm = new Float32Array(cap);
+      vSwirlAmp = new Float32Array(cap);
+      vTurns = new Float32Array(cap);
+      vDelay = new Float32Array(cap);
+      vDur = new Float32Array(cap);
+      vR = new Uint8Array(cap);
+      vG = new Uint8Array(cap);
+      vB = new Uint8Array(cap);
+      vSize = new Uint8Array(cap);
+      vStartAng = new Float32Array(cap);
+      vStartOffX = new Float32Array(cap);
+
+      for (let i = 0; i < cap; i++) {
+        const gIdx = indices[i];
+        const sx = gIdx % GCOLS;
+        const sy = (gIdx / GCOLS) | 0;
+        const nx = sx / GCOLS;
+        const ny = sy / GROWS;
+        const dist = Math.hypot(nx - 0.5, ny - 0.5);
+
+        vTxNorm[i] = nx;
+        vTyNorm[i] = ny;
+        vSwirlAmp[i] = (0.24 + dist * 0.68 + Math.random() * 0.22);
+        vTurns[i] = 1.0 + Math.random() * 1.45;
+        vDelay[i] = Math.min(0.68, dist * 0.72 + Math.random() * 0.24);
+        vDur[i] = 1.18 + Math.random() * 0.64;
+        vR[i] = rBuf[gIdx];
+        vG[i] = gBuf[gIdx];
+        vB[i] = bBuf[gIdx];
+        vSize[i] = brBuf[gIdx] > 0.76 ? 2 : 1;
+        vStartAng[i] = Math.atan2(ny - 0.5, nx - 0.5);
+        vStartOffX[i] = (Math.random() - 0.5) * 0.34;
+      }
+
+      // Настоящие светящиеся символы «ялюблютебя», летящие в потоке вихря
+      vGlyphs = [];
+      for (let i = 0; i < 92; i++) {
+        const pick = indices[Math.floor(Math.random() * Math.max(1, indices.length))] || 0;
+        const sx = pick % GCOLS;
+        const sy = (pick / GCOLS) | 0;
+        const gold = Math.random() < 0.2;
+        vGlyphs.push({
+          ch: LOVE_CHARS[i % LOVE_CHARS.length],
+          nx: sx / GCOLS,
+          ny: sy / GROWS,
+          amp: 0.32 + Math.random() * 0.52,
+          turns: 1.15 + Math.random() * 1.5,
+          ang0: Math.random() * Math.PI * 2,
+          delay: Math.random() * 0.58,
+          dur: 1.25 + Math.random() * 0.75,
+          size: 8.5 + Math.random() * 5.0,
+          r: gold ? 255 : Math.min(255, rBuf[pick] + 35),
+          g: gold ? 228 : Math.min(255, gBuf[pick] + 25),
+          b: gold ? 156 : 255
+        });
+      }
+
+      vortexReady = true;
+    }
+
+    function drawVortexAssembly(t) {
+      if (t > 2.8) return;
+      const scaleX = dW / Math.max(1, W);
+      const scaleY = dH / Math.max(1, H);
+      const rx0 = roseX0 * scaleX;
+      const ry0 = roseY0 * scaleY;
+      const rw = roseBoxW * scaleX;
+      const rh = roseBoxH * scaleY;
+      const cx = rx0 + rw * 0.5;
+      const cy = ry0 + rh * 0.5;
+      const startY = H * 0.72 * scaleY;
+      const maxSwirlR = Math.min(rw, rh) * 0.85;
+
+      const globalFadeOut = t > 1.85 ? Math.max(0, 1 - (t - 1.85) / 0.88) : 1;
+
+      dissolvePix32.fill(0);
+
+      for (let i = 0; i < vCount; i++) {
+        const u = (t - vDelay[i]) / vDur[i];
+        if (u <= -0.05 || u >= 1.05) continue;
+        const uc = u < 0 ? 0 : (u > 1 ? 1 : u);
+        const e = 1 - Math.pow(1 - uc, 3);
+
+        const tx = rx0 + vTxNorm[i] * rw;
+        const ty = ry0 + vTyNorm[i] * rh;
+        const sx0 = cx + vStartOffX[i] * rw;
+
+        const baseX = sx0 + (tx - sx0) * e;
+        const baseY = startY + (ty - startY) * e;
+
+        const swirlR = Math.sin(uc * Math.PI) * vSwirlAmp[i] * maxSwirlR * (1 - 0.25 * e);
+        const ang = vStartAng[i] + vTurns[i] * Math.PI * 2 * Math.pow(1 - e, 1.35);
+
+        const x = baseX + Math.cos(ang) * swirlR;
+        const y = baseY + Math.sin(ang) * swirlR * 0.54;
+
+        const depth = Math.sin(ang);
+        const entryAlpha = uc < 0.12 ? (uc / 0.12) : 1;
+        const baseAlpha = entryAlpha * globalFadeOut * (0.68 + 0.32 * depth);
+        if (baseAlpha <= 0.02) continue;
+
+        const rr = Math.min(255, (vR[i] + (1 - e) * 48) | 0);
+        const gg = Math.min(255, (vG[i] + (1 - e) * 32) | 0);
+        const bb = Math.min(255, (vB[i] + (1 - e) * 58) | 0);
+        const sz = (vSize[i] === 2 || depth > 0.65) ? 2 : 1;
+
+        // Основная точка + мягкий след-лента (2 шага назад по вихрю)
+        for (let tr = 0; tr < 3; tr++) {
+          const td = tr * 0.028;
+          const ut = uc - td;
+          if (ut <= 0) continue;
+          const et = 1 - Math.pow(1 - ut, 3);
+          const bx = sx0 + (tx - sx0) * et;
+          const by = startY + (ty - startY) * et;
+          const sRt = Math.sin(ut * Math.PI) * vSwirlAmp[i] * maxSwirlR * (1 - 0.25 * et);
+          const aT = vStartAng[i] + vTurns[i] * Math.PI * 2 * Math.pow(1 - et, 1.35);
+          const px = (bx + Math.cos(aT) * sRt) | 0;
+          const py = (by + Math.sin(aT) * sRt * 0.54) | 0;
+          if (px < 0 || py < 0 || px >= dW - sz || py >= dH - sz) continue;
+
+          const trAlpha = (baseAlpha * (tr === 0 ? 1 : (tr === 1 ? 0.52 : 0.24)) * 255) | 0;
+          const col = isLittleEndian ? ((trAlpha << 24) | (bb << 16) | (gg << 8) | rr) : 0;
+          const drawSz = tr === 0 ? sz : 1;
+
+          for (let oy = 0; oy < drawSz; oy++) {
+            const row = (py + oy) * dW;
+            for (let ox = 0; ox < drawSz; ox++) {
+              const dst = row + px + ox;
+              if (isLittleEndian) {
+                if ((dissolvePix32[dst] >>> 24) < trAlpha) dissolvePix32[dst] = col;
+              } else {
+                const o = dst * 4;
+                if (dissolvePix8[o + 3] < trAlpha) {
+                  dissolvePix8[o] = rr; dissolvePix8[o + 1] = gg; dissolvePix8[o + 2] = bb; dissolvePix8[o + 3] = trAlpha;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      dissolveCtx.putImageData(dissolveImg, 0, 0);
+      dissolveGlowCtx.clearRect(0, 0, dissolveGlow.width, dissolveGlow.height);
+      dissolveGlowCtx.drawImage(dissolveCanvas, 0, 0, dissolveGlow.width, dissolveGlow.height);
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.72 * globalFadeOut;
+      ctx.drawImage(dissolveGlow, 0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.drawImage(dissolveCanvas, 0, 0, W, H);
+      ctx.restore();
+
+      // Летящие читаемые буквы «ялюблютебя» в вихре
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const wStartY = H * 0.72;
+      const wCx = W * 0.5;
+      const wSwirlMax = Math.min(roseBoxW, roseBoxH) * 0.85;
+      for (let i = 0; i < vGlyphs.length; i++) {
+        const g = vGlyphs[i];
+        const u = (t - g.delay) / g.dur;
+        if (u <= 0 || u >= 1) continue;
+        const e = 1 - Math.pow(1 - u, 3);
+        const tx = roseX0 + g.nx * roseBoxW;
+        const ty = roseY0 + g.ny * roseBoxH;
+        const swirlR = Math.sin(u * Math.PI) * g.amp * wSwirlMax * (1 - 0.25 * e);
+        const ang = g.ang0 + g.turns * Math.PI * 2 * Math.pow(1 - e, 1.35);
+        const x = wCx + (tx - wCx) * e + Math.cos(ang) * swirlR;
+        const y = wStartY + (ty - wStartY) * e + Math.sin(ang) * swirlR * 0.54;
+        const depthScale = 0.8 + 0.34 * Math.sin(ang);
+        const fade = Math.sin(u * Math.PI) * globalFadeOut;
+        if (fade <= 0.02) continue;
+
+        ctx.font = `700 ${(g.size * depthScale).toFixed(1)}px "JetBrains Mono", Consolas, monospace`;
+        ctx.fillStyle = `rgba(${g.r},${g.g},${g.b},${(fade * 0.86).toFixed(3)})`;
+        ctx.fillText(g.ch, x, y);
+      }
+      ctx.restore();
+    }
+
+    // ---------------------------------------------------------
+    // Улучшенный распад розы: турбулентность + глубина + слова
+    // ---------------------------------------------------------
     let pCount = 0;
-    let pX, pY, pVx, pVy, pAx, pDelay, pLife, pPhase, pR, pG, pB, pSize;
+    let pX, pY, pVx, pVy, pAx, pDelay, pLife, pPhase, pR, pG, pB, pSize, pDepth;
+    let dGlyphs = [];
 
     function snapshotParticles() {
       const cap = GTOTAL;
@@ -2372,6 +3353,7 @@
       pG = new Uint8Array(cap);
       pB = new Uint8Array(cap);
       pSize = new Uint8Array(cap);
+      pDepth = new Float32Array(cap);
 
       const scaleX = dW / Math.max(1, W);
       const scaleY = dH / Math.max(1, H);
@@ -2383,6 +3365,8 @@
       const centerY = (roseY0 + roseBoxH * 0.5) * scaleY;
 
       pCount = 0;
+      const glyphCandidates = [];
+
       for (let sy = 0; sy < GROWS; sy++) {
         const rowOff = sy * GCOLS;
         for (let sx = 0; sx < GCOLS; sx++) {
@@ -2396,23 +3380,45 @@
           const dy = y - centerY;
           const dist = Math.hypot(dx, dy) + 1;
           const normFromRight = 1 - sx / GCOLS;
+          const zFac = 0.68 + Math.random() * 0.82;
 
           pX[pCount] = x;
           pY[pCount] = y;
-          const burst = (18 + Math.random() * 68) * (0.4 + dist / (dW * 0.35));
-          pVx[pCount] = (dx / dist) * burst * 0.72 + 12 + Math.random() * 34;
-          pVy[pCount] = (dy / dist) * burst * 0.58 - 10 - Math.random() * 22;
-          pAx[pCount] = 16 + Math.random() * 44;
-          pDelay[pCount] = Math.random() * 0.34 + Math.pow(normFromRight, 1.15) * 0.22;
-          pLife[pCount] = 0.85 + Math.random() * 0.95;
+          const burst = (20 + Math.random() * 72) * (0.4 + dist / (dW * 0.34)) * zFac;
+          pVx[pCount] = (dx / dist) * burst * 0.72 + (14 + Math.random() * 38) * zFac;
+          pVy[pCount] = (dy / dist) * burst * 0.58 - (12 + Math.random() * 26) * zFac;
+          pAx[pCount] = (14 + Math.random() * 44) * zFac;
+          pDelay[pCount] = Math.random() * 0.34 + Math.pow(normFromRight, 1.15) * 0.24;
+          pLife[pCount] = 0.95 + Math.random() * 1.1;
           pPhase[pCount] = Math.random() * Math.PI * 2;
           pR[pCount] = rBuf[gIdx];
           pG[pCount] = gBuf[gIdx];
           pB[pCount] = bBuf[gIdx];
-          pSize[pCount] = brBuf[gIdx] > 0.78 && Math.random() < 0.25 ? 2 : 1;
+          pDepth[pCount] = zFac;
+          pSize[pCount] = (brBuf[gIdx] > 0.76 && zFac > 1.05 && Math.random() < 0.38) ? 2 : 1;
+
+          if (brBuf[gIdx] > 0.42 && Math.random() < 0.015) {
+            glyphCandidates.push({ sx, sy, r: rBuf[gIdx], g: gBuf[gIdx], b: bBuf[gIdx], zFac });
+          }
           pCount++;
         }
       }
+
+      dGlyphs = glyphCandidates.slice(0, 56).map((c, idx) => ({
+        ch: LOVE_CHARS[idx % LOVE_CHARS.length],
+        x0: roseX0 + (c.sx / GCOLS) * roseBoxW,
+        y0: roseY0 + (c.sy / GROWS) * roseBoxH,
+        vx: (28 + Math.random() * 115) * c.zFac + (c.sx / GCOLS - 0.5) * 90,
+        vy: (-24 - Math.random() * 68) * c.zFac + (c.sy / GROWS - 0.5) * 60,
+        phase: Math.random() * Math.PI * 2,
+        delay: Math.random() * 0.3,
+        life: 1.25 + Math.random() * 0.95,
+        size: 9 + Math.random() * 4.5 * c.zFac,
+        r: Math.min(255, c.r + 40),
+        g: Math.min(255, c.g + 28),
+        b: Math.min(255, c.b + 48)
+      }));
+
       dissolvedSnapshot = true;
     }
 
@@ -2433,13 +3439,17 @@
           const life = pLife[i];
           if (localT >= life) continue;
           const prog = localT / life;
-          x = (pX[i] + pVx[i] * localT + 0.5 * pAx[i] * localT * localT) | 0;
-          y = (pY[i] + pVy[i] * localT + Math.sin(localT * 3.8 + pPhase[i]) * 11 * (0.3 + prog)) | 0;
-          const boost = localT < 0.16 ? 70 * (1 - localT / 0.16) : 0;
+          // Плавное curl-подобное завихрение ветра
+          const turbX = Math.sin(pY[i] * 0.032 + localT * 2.2 + pPhase[i]) * 16 * prog;
+          const turbY = Math.cos(pX[i] * 0.028 + localT * 2.7 + pPhase[i]) * 14 * (0.25 + prog);
+          x = (pX[i] + pVx[i] * localT + 0.5 * pAx[i] * localT * localT + turbX) | 0;
+          y = (pY[i] + pVy[i] * localT - 12 * prog * localT * pDepth[i] + turbY) | 0;
+
+          const boost = localT < 0.22 ? 85 * (1 - localT / 0.22) : 0;
           rr = Math.min(255, (pR[i] + boost) | 0);
-          gg = Math.min(255, (pG[i] + boost) | 0);
+          gg = Math.min(255, (pG[i] + boost * 0.85) | 0);
           bb = Math.min(255, (pB[i] + boost) | 0);
-          alpha = (Math.pow(1 - prog, 1.35) * 255) | 0;
+          alpha = (Math.pow(1 - prog, 1.32) * 255) | 0;
         }
 
         const sz = pSize[i];
@@ -2469,22 +3479,46 @@
       ctx.save();
       ctx.imageSmoothingEnabled = true;
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.max(0.15, 0.72 * (1 - dt / 2.2));
+      ctx.globalAlpha = Math.max(0.15, 0.78 * (1 - dt / 2.4));
       ctx.drawImage(dissolveGlow, 0, 0, W, H);
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       ctx.drawImage(dissolveCanvas, 0, 0, W, H);
       ctx.restore();
+
+      // Разлетающиеся вместе с пылью слова «ялюблютебя»
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < dGlyphs.length; i++) {
+        const g = dGlyphs[i];
+        const lt = dt - g.delay;
+        if (lt <= 0 || lt >= g.life) continue;
+        const p = lt / g.life;
+        const x = g.x0 + g.vx * lt + Math.sin(lt * 2.5 + g.phase) * 20 * p;
+        const y = g.y0 + g.vy * lt + Math.cos(lt * 2.1 + g.phase) * 14 * p;
+        const a = Math.pow(1 - p, 1.35) * 0.85;
+        ctx.font = `700 ${g.size.toFixed(1)}px "JetBrains Mono", Consolas, monospace`;
+        ctx.fillStyle = `rgba(${g.r},${g.g},${g.b},${a.toFixed(3)})`;
+        ctx.fillText(g.ch, x, y);
+      }
+      ctx.restore();
     }
 
+    // ---------------------------------------------------------
+    // Главный цикл рендера
+    // ---------------------------------------------------------
     function draw(now) {
       const dtSec = Math.min(0.05, Math.max(0, (now - lastFrameNow) / 1000));
       lastFrameNow = now;
 
-      updateEnvelopeParallax();
+      updateEnvelopeParallaxAndHold(dtSec, now);
+      updateEnvFx(dtSec, now);
+      updatePaperLight(now);
 
       ctx.clearRect(0, 0, W, H);
-      drawAmbient(now);
+      drawAmbientBack(now);
 
       if (phase === 'playing') {
         const t = (now - startTime) / 1000;
@@ -2508,6 +3542,16 @@
 
         waitHintEl.classList.toggle('visible', t < 10.6);
 
+        // Музыкальное нарастание перед распадом и аккорд-кульминация ровно на t = 10.6s
+        if (t >= 9.4 && !preSwellPlayed) {
+          preSwellPlayed = true;
+          playPreDissolveSwell();
+        }
+        if (t >= 10.6 && !dissolveChordPlayed) {
+          dissolveChordPlayed = true;
+          playDissolveChord();
+        }
+
         if (t >= 12.6 && !greetingStageEl.classList.contains('visible')) {
           titleTextEl.textContent = FULL_TITLE;
           lastTitleLen = FULL_TITLE.length;
@@ -2517,16 +3561,34 @@
 
         if (t < 10.6) {
           if (dissolvedSnapshot) dissolvedSnapshot = false;
-          drawRoseBackdrop(ease(t / 1.3));
-          buildRoseFrame(t);
-          blitRoseWithGlow(1.0);
-        } else if (t < 12.8) {
+          if (!vortexReady) prepareVortexSnapshot();
+
+          const preTension = t > 9.0 ? ease((t - 9.0) / 1.6) * 0.55 : 0;
+          drawRoseBackdrop(ease(t / 1.3), preTension);
+
+          // Мягкое появление настоящей розы прямо под сходящимся вихрем
+          const roseFade = ease((t - 1.05) / 1.15);
+          if (roseFade > 0.005) {
+            buildRoseFrame(t, { fadeIn: roseFade });
+            blitRoseWithGlow(1.0 + preTension * 0.25, 1.0, 1.0);
+          }
+          if (t < 2.8) {
+            drawVortexAssembly(t);
+          }
+        } else if (t < 12.9) {
           if (!dissolvedSnapshot) {
             buildRoseFrame(10.59);
             snapshotParticles();
           }
-          drawRoseBackdrop(Math.max(0, 1 - (t - 10.6) / 1.8));
+          const dtD = t - 10.6;
+          drawRoseBackdrop(Math.max(0, 1 - dtD / 1.9), 0);
+          drawDissolveFlash(dtD);
           drawDissolveFrame(t);
+
+          // Призрачная роза мягко проступает в самом конце распада
+          if (t > 11.6) {
+            drawGhostRose(now, ease((t - 11.6) / 1.8));
+          }
         } else {
           phase = 'reading';
           waitHintEl.classList.remove('visible');
@@ -2536,9 +3598,12 @@
             setTimeout(updateScrollUI, 80);
           }
         }
+      } else if (phase === 'reading') {
+        // Во время чтения письма сзади живёт медленный призрачный силуэт розы
+        drawGhostRose(now, 1.0);
       }
 
-      updateAndDrawTapSparks(dtSec, now);
+      drawAmbientFrontAndSparks(dtSec, now);
 
       requestAnimationFrame(draw);
     }
