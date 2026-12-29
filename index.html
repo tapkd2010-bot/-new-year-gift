@@ -1354,10 +1354,8 @@
     }
 
     window.addEventListener('pointermove', (e) => {
-      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-      targetPx = clampUnit(nx);
-      targetPy = clampUnit(ny);
+      targetPx = clampUnit((e.clientX / Math.max(1, window.innerWidth)) * 2 - 1);
+      targetPy = clampUnit((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
     }, { passive: true });
 
     window.addEventListener('touchmove', (e) => {
@@ -1372,7 +1370,67 @@
       targetPy = 0;
     });
 
-    // Спрайты букв
+    // Предзапечённые спрайты (градиенты создаются 1 раз вместо каждого кадра)
+    function makeRadialSprite(size, stops) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const g = c.getContext('2d');
+      const r = size * 0.5;
+      const grd = g.createRadialGradient(r, r, 0, r, r, r);
+      for (let i = 0; i < stops.length; i++) {
+        grd.addColorStop(stops[i][0], stops[i][1]);
+      }
+      g.fillStyle = grd;
+      g.fillRect(0, 0, size, size);
+      return c;
+    }
+
+    const SPR_BOKEH_LILAC = makeRadialSprite(64, [
+      [0, 'rgba(230, 168, 255, 1)'],
+      [0.5, 'rgba(176, 86, 238, 0.35)'],
+      [1, 'rgba(0, 0, 0, 0)']
+    ]);
+    const SPR_BOKEH_WARM = makeRadialSprite(64, [
+      [0, 'rgba(255, 224, 178, 1)'],
+      [0.5, 'rgba(232, 162, 225, 0.36)'],
+      [1, 'rgba(0, 0, 0, 0)']
+    ]);
+    const SPR_BOKEH_PETAL = makeRadialSprite(64, [
+      [0, 'rgba(218, 128, 255, 1)'],
+      [0.55, 'rgba(170, 68, 224, 0.45)'],
+      [1, 'rgba(130, 32, 180, 0)']
+    ]);
+    const SPR_SNOW = makeRadialSprite(24, [
+      [0, 'rgba(252, 244, 255, 1)'],
+      [0.45, 'rgba(238, 214, 255, 0.4)'],
+      [1, 'rgba(238, 214, 255, 0)']
+    ]);
+    const SPR_AURORA_1 = makeRadialSprite(256, [
+      [0, 'rgba(130, 38, 198, 0.14)'],
+      [0.45, 'rgba(72, 16, 118, 0.08)'],
+      [1, 'rgba(12, 2, 24, 0)']
+    ]);
+    const SPR_AURORA_2 = makeRadialSprite(256, [
+      [0, 'rgba(192, 68, 168, 0.075)'],
+      [1, 'rgba(0, 0, 0, 0)']
+    ]);
+
+    const SPARK_COLORS = [
+      [255, 240, 255],
+      [234, 168, 255],
+      [198,  88, 246],
+      [158,  58, 224],
+      [248, 212, 128]
+    ];
+    const SPARK_SPRITES = SPARK_COLORS.map(([r, g, b]) =>
+      makeRadialSprite(32, [
+        [0, `rgba(${r},${g},${b},1)`],
+        [0.35, `rgba(${r},${g},${b},0.45)`],
+        [1, `rgba(${r},${g},${b},0)`]
+      ])
+    );
+
     const SPRITE_SIZE = 44;
     const glyphSpritesLilac = Object.create(null);
     const glyphSpritesGold = Object.create(null);
@@ -2461,14 +2519,6 @@
     const snowflakesFront = [];
     const tapSparks = [];
 
-    const SPARK_COLORS = [
-      [255, 240, 255],
-      [234, 168, 255],
-      [198,  88, 246],
-      [158,  58, 224],
-      [248, 212, 128]
-    ];
-
     let started = false;
     let phase = 'waiting';
     let startTime = null;
@@ -2485,12 +2535,12 @@
       for (let i = 0; i < count; i++) {
         const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
         const speed = 35 + Math.random() * 115;
-        const col = SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)];
+        const cIdx = (Math.random() * SPARK_COLORS.length) | 0;
         tapSparks.push({
           x, y,
           vx: Math.cos(ang) * speed,
           vy: Math.sin(ang) * speed - 18,
-          r: col[0], g: col[1], b: col[2],
+          spr: SPARK_SPRITES[cIdx],
           size: 1.5 + Math.random() * 2.4,
           age: 0,
           life: 0.75 + Math.random() * 0.75,
@@ -2739,71 +2789,63 @@
     function easeOutCubic(x) {
       if (x <= 0) return 0;
       if (x >= 1) return 1;
-      return 1 - Math.pow(1 - x, 3);
+      const t = 1 - x;
+      return 1 - t * t * t;
     }
 
+    // Быстрая аврора через drawImage вместо пересчёта градиентов каждый кадр
     function drawAmbientAurora(now) {
       if (phase === 'reading' && isLowSpec) return;
-      const shiftX = curPx * 28 + Math.sin(now * 0.00028) * 34;
-      const shiftY = curPy * 18 + Math.cos(now * 0.00022) * 24;
-      const cx = W * 0.5 + shiftX;
-      const cy = gapCenterY + shiftY;
       const r1 = Math.max(W, H) * 0.52;
+      const cx = W * 0.5 + curPx * 28 + Math.sin(now * 0.00028) * 34;
+      const cy = gapCenterY + curPy * 18 + Math.cos(now * 0.00022) * 24;
+      ctx.drawImage(SPR_AURORA_1, cx - r1, cy - r1, r1 * 2, r1 * 2);
 
-      const g1 = ctx.createRadialGradient(cx, cy, 0, cx, cy, r1);
-      g1.addColorStop(0, 'rgba(130, 38, 198, 0.14)');
-      g1.addColorStop(0.45, 'rgba(72, 16, 118, 0.08)');
-      g1.addColorStop(1, 'rgba(12, 2, 24, 0)');
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, W, H);
-
+      const r2 = Math.max(W, H) * 0.36;
       const g2x = W * 0.28 + Math.cos(now * 0.00031) * 48 - curPx * 18;
       const g2y = H * 0.28 + Math.sin(now * 0.00026) * 28 - curPy * 14;
-      const g2 = ctx.createRadialGradient(g2x, g2y, 0, g2x, g2y, Math.max(W, H) * 0.36);
-      g2.addColorStop(0, 'rgba(192, 68, 168, 0.075)');
-      g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(SPR_AURORA_2, g2x - r2, g2y - r2, r2 * 2, r2 * 2);
     }
 
     function drawAmbientBack(now) {
       drawAmbientAurora(now);
       const pxOff = curPx * 8;
       const pyOff = curPy * 5;
+      const tSlow = now * 0.0007;
+      const tRot = now * 0.0008;
+      const tWob = now * 0.001;
 
       for (let i = 0; i < bokehPetalsBack.length; i++) {
         const b = bokehPetalsBack[i];
         b.y += b.speedY;
-        b.x += b.drift + Math.sin(now * 0.0007 + b.phase) * 0.16;
+        b.x += b.drift + Math.sin(tSlow + b.phase) * 0.16;
         if (b.y > H + 36) { b.y = -36; b.x = Math.random() * W; }
         if (b.x > W + 36) b.x = -36;
         if (b.x < -36) b.x = W + 36;
+
         ctx.save();
+        ctx.globalAlpha = b.alpha;
         ctx.translate(b.x + pxOff * 0.45, b.y + pyOff * 0.45);
-        ctx.rotate(b.rot + Math.sin(now * 0.0008 + b.phase) * 0.25);
+        ctx.rotate(b.rot + Math.sin(tRot + b.phase) * 0.25);
         ctx.scale(1, b.ry / b.rx);
-        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, b.rx);
-        g.addColorStop(0, `rgba(218, 128, 255, ${b.alpha})`);
-        g.addColorStop(0.55, `rgba(170, 68, 224, ${(b.alpha * 0.45).toFixed(3)})`);
-        g.addColorStop(1, 'rgba(130, 32, 180, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(0, 0, b.rx, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.drawImage(SPR_BOKEH_PETAL, -b.rx, -b.rx, b.rx * 2, b.rx * 2);
         ctx.restore();
       }
+
+      ctx.fillStyle = '#f4e8ff';
       for (let i = 0; i < snowflakesBack.length; i++) {
         const f = snowflakesBack[i];
         f.y += f.speedY;
-        f.x += f.drift + Math.sin(now * 0.001 + f.wobble) * 0.18;
+        f.x += f.drift + Math.sin(tWob + f.wobble) * 0.18;
         if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
         if (f.x > W + 6) f.x = -6;
         if (f.x < -6) f.x = W + 6;
+        ctx.globalAlpha = f.alpha;
         ctx.beginPath();
-        ctx.arc(f.x + pxOff * 0.25, f.y + pyOff * 0.25, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(244, 232, 255, ${f.alpha})`;
+        ctx.arc(f.x + pxOff * 0.25, f.y + pyOff * 0.25, f.r, 0, 6.2832);
         ctx.fill();
       }
+      ctx.globalAlpha = 1;
     }
 
     function drawAmbientFrontAndSparks(dtSec, now) {
@@ -2811,59 +2853,45 @@
       fgCtx.clearRect(0, 0, W, H);
       const pxOff = -curPx * 18;
       const pyOff = -curPy * 12;
+      const tB = now * 0.0006;
+      const tS = now * 0.0012;
 
       fgCtx.save();
       fgCtx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < bokehFront.length; i++) {
         const b = bokehFront[i];
         b.y += b.speedY;
-        b.x += b.drift + Math.sin(now * 0.0006 + b.phase) * 0.26;
+        b.x += b.drift + Math.sin(tB + b.phase) * 0.26;
         if (b.y > H + 48) { b.y = -48; b.x = Math.random() * W; }
         if (b.x > W + 48) b.x = -48;
         if (b.x < -48) b.x = W + 48;
 
-        const bx = b.x + pxOff;
-        const by = b.y + pyOff;
-        const g = fgCtx.createRadialGradient(bx, by, 0, bx, by, b.r);
-        if (b.warm) {
-          g.addColorStop(0, `rgba(255, 224, 178, ${b.alpha.toFixed(3)})`);
-          g.addColorStop(0.5, `rgba(232, 162, 225, ${(b.alpha * 0.36).toFixed(3)})`);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-        } else {
-          g.addColorStop(0, `rgba(230, 168, 255, ${b.alpha.toFixed(3)})`);
-          g.addColorStop(0.5, `rgba(176, 86, 238, ${(b.alpha * 0.35).toFixed(3)})`);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-        }
-        fgCtx.fillStyle = g;
-        fgCtx.beginPath();
-        fgCtx.arc(bx, by, b.r, 0, Math.PI * 2);
-        fgCtx.fill();
+        fgCtx.globalAlpha = b.alpha;
+        const spr = b.warm ? SPR_BOKEH_WARM : SPR_BOKEH_LILAC;
+        const d = b.r * 2;
+        fgCtx.drawImage(spr, b.x + pxOff - b.r, b.y + pyOff - b.r, d, d);
       }
       fgCtx.restore();
 
       for (let i = 0; i < snowflakesFront.length; i++) {
         const f = snowflakesFront[i];
         f.y += f.speedY;
-        f.x += f.drift + Math.sin(now * 0.0012 + f.wobble) * 0.32;
+        f.x += f.drift + Math.sin(tS + f.wobble) * 0.32;
         if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
         if (f.x > W + 10) f.x = -10;
         if (f.x < -10) f.x = W + 10;
 
-        const fx = f.x + pxOff * 0.72;
-        const fy = f.y + pyOff * 0.72;
-        const g = fgCtx.createRadialGradient(fx, fy, 0, fx, fy, f.r * 2.1);
-        g.addColorStop(0, `rgba(252, 244, 255, ${f.alpha.toFixed(3)})`);
-        g.addColorStop(0.45, `rgba(238, 214, 255, ${(f.alpha * 0.4).toFixed(3)})`);
-        g.addColorStop(1, 'rgba(238, 214, 255, 0)');
-        fgCtx.fillStyle = g;
-        fgCtx.beginPath();
-        fgCtx.arc(fx, fy, f.r * 2.1, 0, Math.PI * 2);
-        fgCtx.fill();
+        fgCtx.globalAlpha = f.alpha;
+        const rad = f.r * 2.1;
+        fgCtx.drawImage(SPR_SNOW, f.x + pxOff * 0.72 - rad, f.y + pyOff * 0.72 - rad, rad * 2, rad * 2);
       }
+      fgCtx.globalAlpha = 1;
 
       if (tapSparks.length) {
         fgCtx.save();
         fgCtx.globalCompositeOperation = 'lighter';
+        const drag = Math.pow(0.94, dtSec * 60);
+        const tSp = now * 0.016;
         for (let i = tapSparks.length - 1; i >= 0; i--) {
           const s = tapSparks[i];
           s.age += dtSec;
@@ -2871,25 +2899,18 @@
             tapSparks.splice(i, 1);
             continue;
           }
-          const drag = Math.pow(0.94, dtSec * 60);
           s.vx *= drag;
           s.vy = s.vy * drag - 12 * dtSec;
           s.x += s.vx * dtSec;
           s.y += s.vy * dtSec;
 
           const prog = s.age / s.life;
-          const twinkle = 0.72 + 0.28 * Math.sin(now * 0.016 + s.phase);
-          const alpha = Math.pow(1 - prog, 1.3) * twinkle;
-          const rad = s.size * (1 - prog * 0.45);
-
-          const g = fgCtx.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad * 3.8);
-          g.addColorStop(0, `rgba(${s.r},${s.g},${s.b},${alpha.toFixed(3)})`);
-          g.addColorStop(0.35, `rgba(${s.r},${s.g},${s.b},${(alpha * 0.45).toFixed(3)})`);
-          g.addColorStop(1, `rgba(${s.r},${s.g},${s.b},0)`);
-          fgCtx.fillStyle = g;
-          fgCtx.beginPath();
-          fgCtx.arc(s.x, s.y, rad * 3.8, 0, Math.PI * 2);
-          fgCtx.fill();
+          const twinkle = 0.72 + 0.28 * Math.sin(tSp + s.phase);
+          const alpha = (1 - prog) * (1 - prog) * twinkle;
+          const rad = s.size * (1 - prog * 0.45) * 3.8;
+          const spr = s.spr || SPARK_SPRITES[0];
+          fgCtx.globalAlpha = alpha;
+          fgCtx.drawImage(spr, s.x - rad, s.y - rad, rad * 2, rad * 2);
         }
         fgCtx.restore();
       }
@@ -3321,18 +3342,14 @@
         const u = (t - vDelay[i]) / vDur[i];
         if (u <= -0.05 || u >= 1.05) continue;
         const uc = u < 0 ? 0 : (u > 1 ? 1 : u);
-        const e = 1 - Math.pow(1 - uc, 3);
+        const inv = 1 - uc;
+        const e = 1 - inv * inv * inv;
 
         const tx = rx0 + vTxNorm[i] * rw;
         const ty = ry0 + vTyNorm[i] * rh;
         const sx0 = cx + vStartOffX[i] * rw;
 
-        const baseX = sx0 + (tx - sx0) * e;
-        const baseY = startY + (ty - startY) * e;
-
-        const swirlR = Math.sin(uc * Math.PI) * vSwirlAmp[i] * maxSwirlR * (1 - 0.25 * e);
-        const ang = vStartAng[i] + vTurns[i] * Math.PI * 2 * Math.pow(1 - e, 1.35);
-
+        const ang = vStartAng[i] + vTurns[i] * 6.2832 * Math.pow(1 - e, 1.35);
         const depth = Math.sin(ang);
         const entryAlpha = uc < 0.12 ? (uc / 0.12) : 1;
         const baseAlpha = entryAlpha * globalFadeOut * (0.68 + 0.32 * depth);
@@ -3346,11 +3363,12 @@
         for (let tr = 0; tr < 3; tr++) {
           const ut = uc - tr * 0.028;
           if (ut <= 0) continue;
-          const et = 1 - Math.pow(1 - ut, 3);
+          const invT = 1 - ut;
+          const et = 1 - invT * invT * invT;
           const bx = sx0 + (tx - sx0) * et;
           const by = startY + (ty - startY) * et;
           const sRt = Math.sin(ut * Math.PI) * vSwirlAmp[i] * maxSwirlR * (1 - 0.25 * et);
-          const aT = vStartAng[i] + vTurns[i] * Math.PI * 2 * Math.pow(1 - et, 1.35);
+          const aT = vStartAng[i] + vTurns[i] * 6.2832 * Math.pow(1 - et, 1.35);
           const px = (bx + Math.cos(aT) * sRt) | 0;
           const py = (by + Math.sin(aT) * sRt * 0.54) | 0;
           if (px < 0 || py < 0 || px >= dW - sz || py >= dH - sz) continue;
@@ -3397,11 +3415,12 @@
         const g = vGlyphs[i];
         const u = (t - g.delay) / g.dur;
         if (u <= 0 || u >= 1) continue;
-        const e = 1 - Math.pow(1 - u, 3);
+        const inv = 1 - u;
+        const e = 1 - inv * inv * inv;
         const tx = roseX0 + g.nx * roseBoxW;
         const ty = roseY0 + g.ny * roseBoxH;
         const swirlR = Math.sin(u * Math.PI) * g.amp * wSwirlMax * (1 - 0.25 * e);
-        const ang = g.ang0 + g.turns * Math.PI * 2 * Math.pow(1 - e, 1.35);
+        const ang = g.ang0 + g.turns * 6.2832 * Math.pow(1 - e, 1.35);
         const x = wStartX + (tx - wStartX) * e + Math.cos(ang) * swirlR;
         const y = wStartY + (ty - wStartY) * e + Math.sin(ang) * swirlR * 0.54;
         const depthScale = 0.8 + 0.34 * Math.sin(ang);
@@ -3566,6 +3585,9 @@
       dissolvePix32.fill(0);
 
       let alive = 0;
+      const dt31 = dt * 3.1;
+      const dt27 = dt * 2.7;
+
       for (let i = 0; i < pCount; i++) {
         const lt = dt - pDelay[i];
         let x, y, alpha, rr, gg, bb;
@@ -3581,23 +3603,26 @@
           if (lt >= life) continue;
           alive++;
           const u = lt / life;
-          const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+          const m = -2 * u + 2;
+          const e = u < 0.5 ? 4 * u * u * u : 1 - (m * m * m) * 0.5;
           const inv = 1 - e;
           const bx = inv * inv * pX[i] + 2 * inv * e * pCtrlX[i] + e * e * pTx[i];
           const by = inv * inv * pY[i] + 2 * inv * e * pCtrlY[i] + e * e * pTy[i];
 
-          x = (bx + Math.sin(dt * 3.1 + pPhase[i]) * 2.2 * Math.sin(u * Math.PI)) | 0;
-          y = (by + Math.cos(dt * 2.7 + pPhase[i]) * 1.6 * Math.sin(u * Math.PI)) | 0;
+          const sinU = Math.sin(u * Math.PI);
+          x = (bx + Math.sin(dt31 + pPhase[i]) * 2.2 * sinU) | 0;
+          y = (by + Math.cos(dt27 + pPhase[i]) * 1.6 * sinU) | 0;
 
-          const warm = Math.max(0, (e - 0.45) / 0.55);
+          const warm = e > 0.45 ? (e - 0.45) / 0.55 : 0;
           if (pGold[i]) {
             rr = Math.min(255, (pR[i] + (255 - pR[i]) * warm) | 0);
             gg = Math.min(255, (pG[i] + (226 - pG[i]) * warm) | 0);
             bb = Math.min(255, (pB[i] + (170 - pB[i]) * warm) | 0);
           } else {
-            rr = Math.min(255, (pR[i] + (246 - pR[i]) * warm * 0.7) | 0);
-            gg = Math.min(255, (pG[i] + (232 - pG[i]) * warm * 0.7) | 0);
-            bb = Math.min(255, (pB[i] + (214 - pB[i]) * warm * 0.7) | 0);
+            const w7 = warm * 0.7;
+            rr = Math.min(255, (pR[i] + (246 - pR[i]) * w7) | 0);
+            gg = Math.min(255, (pG[i] + (232 - pG[i]) * w7) | 0);
+            bb = Math.min(255, (pB[i] + (214 - pB[i]) * w7) | 0);
           }
 
           const fadeOut = u > 0.74 ? (1 - (u - 0.74) / 0.26) : 1;
@@ -3643,10 +3668,12 @@
         const lt = dt - g.delay;
         if (lt <= 0 || lt >= g.life) continue;
         const u = lt / g.life;
-        const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-        const x = g.x0 + (g.tx - g.x0) * e + Math.sin(lt * 2.4 + g.phase) * 28 * Math.sin(u * Math.PI);
-        const y = g.y0 + (g.ty - g.y0) * e - Math.sin(u * Math.PI) * 34;
-        const a = Math.sin(u * Math.PI) * 0.92;
+        const m = -2 * u + 2;
+        const e = u < 0.5 ? 4 * u * u * u : 1 - (m * m * m) * 0.5;
+        const sinU = Math.sin(u * Math.PI);
+        const x = g.x0 + (g.tx - g.x0) * e + Math.sin(lt * 2.4 + g.phase) * 28 * sinU;
+        const y = g.y0 + (g.ty - g.y0) * e - sinU * 34;
+        const a = sinU * 0.92;
         const spr = g.gold ? glyphSpritesGold[g.ch] : glyphSpritesLilac[g.ch];
         if (spr) {
           const drawS = g.size * 1.9;
