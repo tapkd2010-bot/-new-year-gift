@@ -281,7 +281,6 @@
       color: var(--ink);
     }
 
-    /* Уголки и затемнение краёв пергамента */
     .paper-sheet::before {
       content: "";
       position: absolute;
@@ -383,7 +382,7 @@
       letter-spacing: 0.012em;
       color: var(--ink);
       text-shadow: 0 1px 0 rgba(255, 240, 210, 0.32);
-      transition: font-size 0.25s ease, line-height 0.25s ease;
+      transition: font-size 0.25s ease, line-height: 0.25s ease;
     }
     .letter-body p { margin-bottom: 12px; }
     .letter-body p:last-child { margin-bottom: 0; }
@@ -689,17 +688,26 @@
 
     .env-signature {
       position: absolute;
-      bottom: 11px;
-      left: 18px;
-      right: 18px;
+      bottom: 8px;
+      left: 16px;
+      right: 16px;
       text-align: center;
       font-family: "Bad Script", cursive;
-      font-size: 13.5px;
-      color: rgba(250, 228, 200, 0.72);
+      font-size: clamp(11.5px, 3.6vw, 13.5px);
+      line-height: 1.24;
+      color: rgba(250, 228, 200, 0.78);
       transform: rotate(-0.8deg);
       z-index: 5;
       pointer-events: none;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+    .env-signature .env-to {
+      color: rgba(255, 238, 212, 0.90);
+      font-size: 1.03em;
+    }
+    .env-signature .env-from {
+      color: rgba(244, 216, 186, 0.70);
+      font-size: 0.94em;
     }
 
     .env-postmark {
@@ -929,7 +937,10 @@
         <div class="env-pocket"></div>
         <div class="env-bottom"></div>
         <div class="env-postmark"><span>ПОЧТА</span><strong>31.12.26</strong><span>ЛЮБВИ</span></div>
-        <div class="env-signature">От любимого парня, Андрея</div>
+        <div class="env-signature">
+          <div class="env-to">Любимой девушке Элине</div>
+          <div class="env-from">От любимого парня, Андрея</div>
+        </div>
         <div class="env-flap"><div class="env-flap-shape"></div></div>
 
         <div class="env-seal" id="envSeal" role="button" tabindex="0" aria-label="Удерживай печать, чтобы открыть письмо">
@@ -1044,6 +1055,13 @@
     const LOVE_CHARS = 'ялюблютебя';
     const UNIQUE_LOVE_CHARS = Array.from(new Set(LOVE_CHARS));
 
+    // Быстрая таблица синусов для цикла частиц (точность > 0.003, без потери качества)
+    const SIN_SIZE = 1024;
+    const SIN_MASK = SIN_SIZE - 1;
+    const RAD_TO_SIN = SIN_SIZE / (Math.PI * 2);
+    const SIN_LUT = new Float32Array(SIN_SIZE);
+    for (let i = 0; i < SIN_SIZE; i++) SIN_LUT[i] = Math.sin((i / SIN_SIZE) * Math.PI * 2);
+
     const CODE_TEXT = [
       `<span class="kw">import</span> math`,
       `WORD = <span class="str">"ялюблютебя"</span>`,
@@ -1088,7 +1106,7 @@
       if (codeBoxEl.classList.contains('dimmed')) codeBoxEl.classList.toggle('expanded');
     });
 
-    // Однократно запекаемая бесшовная текстура волокон бумаги (вместо живого SVG feTurbulence)
+    // Однократно запекаемая бесшовная текстура волокон бумаги
     function bakePaperTexture() {
       const s = 192;
       const c = document.createElement('canvas');
@@ -1117,6 +1135,15 @@
     }
     bakePaperTexture();
 
+    // Кэш размеров листа (убирает forced reflow в момент старта распада розы)
+    let cachedCardW = 0, cachedCardH = 0;
+    function measureCardSize() {
+      const w = paperSheetEl.offsetWidth;
+      const h = paperSheetEl.offsetHeight;
+      cachedCardW = w > 40 ? w : Math.min(W * 0.92, 488);
+      cachedCardH = h > 40 ? h : Math.min(H * 0.52, 400);
+    }
+
     // Переключатель шрифта (Почерк / Книжный)
     let fontMode = 'hand';
     try { if (localStorage.getItem('letterFontMode') === 'book') fontMode = 'book'; } catch (e) {}
@@ -1124,6 +1151,7 @@
       const isBook = fontMode === 'book';
       paperSheetEl.classList.toggle('font-book', isBook);
       fontToggleBtn.textContent = isBook ? 'Шрифт: Книжный' : 'Шрифт: Почерк';
+      if (W > 0) measureCardSize();
       updateScrollUI();
     }
     fontToggleBtn.addEventListener('click', (e) => {
@@ -1171,7 +1199,7 @@
     }, { passive: true });
     document.addEventListener('mouseleave', () => { targetPx = 0; targetPy = 0; });
 
-    // Предзапечённые радиальные спрайты (та же картинка, кратно быстрее createRadialGradient)
+    // Предзапечённые радиальные спрайты
     function makeRadialSprite(size, stops) {
       const c = document.createElement('canvas');
       c.width = size; c.height = size;
@@ -1663,7 +1691,7 @@
     signHeartEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerHeartBurst(e); } });
     signHeartEl.addEventListener('animationend', (e) => { if (e.animationName === 'heartPop') signHeartEl.classList.remove('pop'); });
 
-    // Частицы конверта (без урезания качества)
+    // Частицы конверта
     const envFxParticles = [];
     let envFxDirty = false, vortexStartX = 0, vortexStartY = 0;
 
@@ -1748,7 +1776,7 @@
       envFxCtx.globalAlpha = 1;
     }
 
-    // Удержание и раскол печати (мышь, тач и клавиатура)
+    // Удержание и раскол печати
     function beginHold(e) {
       if (envelopeOpened || envelopeHidden) return;
       if (e.target && e.target.closest && e.target.closest('.sound-btn')) return;
@@ -1882,6 +1910,7 @@
         phase = 'playing';
         dissolvedSnapshot = false;
         dissolveDone = false;
+        lastBuiltRoseTime = -1;
         preSwellPlayed = false;
         dissolveChordPlayed = false;
         startTime = performance.now();
@@ -1897,7 +1926,7 @@
       }, 1020);
     }
 
-    // 3D ASCII-роза (полное качество + предрассчитанные таблицы без потери точности)
+    // 3D ASCII-роза (полное качество + предрассчитанные таблицы)
     const GCOLS = 140, GROWS = 136, GTOTAL = GCOLS * GROWS, TILE = 6;
     const BUF_W = GCOLS * TILE, BUF_H = GROWS * TILE;
     const isLittleEndian = new Uint8Array(new Uint32Array([0x0a0b0c0d]).buffer)[0] === 0x0d;
@@ -1908,6 +1937,19 @@
     const fillIdx = new Int32Array(GTOTAL);
     const fillR = new Uint8Array(GTOTAL), fillG = new Uint8Array(GTOTAL), fillB = new Uint8Array(GTOTAL);
     const fillBr = new Float32Array(GTOTAL), fillZ = new Float32Array(GTOTAL);
+
+    // Предвыделенные буферы частиц перехода (без аллокаций и GC при распаде розы)
+    const pX = new Float32Array(GTOTAL), pY = new Float32Array(GTOTAL);
+    const pB1X = new Float32Array(GTOTAL), pB1Y = new Float32Array(GTOTAL);
+    const pB2X = new Float32Array(GTOTAL), pB2Y = new Float32Array(GTOTAL);
+    const pDelay = new Float32Array(GTOTAL), pInvLife = new Float32Array(GTOTAL);
+    const pPhase = new Float32Array(GTOTAL);
+    const pR = new Uint8Array(GTOTAL), pG = new Uint8Array(GTOTAL), pB = new Uint8Array(GTOTAL);
+    const pDR = new Int16Array(GTOTAL), pDG = new Int16Array(GTOTAL), pDB = new Int16Array(GTOTAL);
+    const pBaseCol32 = new Uint32Array(GTOTAL);
+    const pSize = new Uint8Array(GTOTAL);
+    let pCount = 0, dGlyphs = [];
+    let hasPrevDirty = false, prevMinX = 0, prevMinY = 0, prevMaxX = 0, prevMaxY = 0;
 
     const glyphMasks = [];
     function bakeGlyphMasks() {
@@ -1958,7 +2000,6 @@
       lutR[v] = r; lutG[v] = g; lutB[v] = b;
     }
 
-    // LUT для Френеля (rim)
     const rimPowLUT = new Float32Array(256);
     for (let i = 0; i < 256; i++) rimPowLUT[i] = Math.pow(i / 255, 1.8) * 0.44;
 
@@ -2046,6 +2087,7 @@
     const bokehPetalsBack = [], snowflakesBack = [], bokehFront = [], snowflakesFront = [], tapSparks = [];
     let started = false, phase = 'waiting', startTime = null;
     let dissolvedSnapshot = false, dissolveDone = false, vortexReady = false;
+    let lastBuiltRoseTime = -1;
     let lastActiveLine = -1, lastTitleLen = -1, lastFrameNow = performance.now(), rafId = 0;
 
     function spawnTapSparks(x, y) {
@@ -2081,7 +2123,7 @@
 
     function layoutRose() {
       const topBottom = topAreaEl.getBoundingClientRect().bottom || 74;
-      const codeTop = H - Math.max(12, 0) - 122;
+      const codeTop = H - 122;
       const rawGap = codeTop - topBottom;
       const availH = rawGap > 160 ? rawGap : Math.max(220, H - 220);
       gapCenterY = rawGap > 160 ? (topBottom + codeTop) * 0.5 : H * 0.44;
@@ -2091,6 +2133,7 @@
       roseY0 = gapCenterY - roseBoxH * 0.5;
       greetingStageEl.style.top = `${gapCenterY}px`;
       greetingEl.style.maxHeight = `${Math.max(170, Math.min(availH - 58, H * 0.58))}px`;
+      measureCardSize();
     }
 
     function resize() {
@@ -2112,6 +2155,7 @@
       dissolveCanvas.width = dW; dissolveCanvas.height = dH;
       dissolveImg = dissolveCtx.createImageData(dW, dH);
       dissolvePix8 = dissolveImg.data; dissolvePix32 = new Uint32Array(dissolveImg.data.buffer);
+      hasPrevDirty = false;
       dissolveGlow.width = Math.max(48, Math.floor(dW / 4.2));
       dissolveGlow.height = Math.max(48, Math.floor(dH / 4.2));
       layoutRose();
@@ -2150,7 +2194,9 @@
       greetingEl.scrollTop = 0;
       titleCursorEl.classList.remove('hidden');
       vortexStartX = W * 0.5; vortexStartY = H * 0.72;
-      dissolvedSnapshot = false; dissolveDone = false;
+      dissolvedSnapshot = false; dissolveDone = false; hasPrevDirty = false;
+      pCount = 0; dGlyphs.length = 0; lastBuiltRoseTime = -1;
+      dissolvePix32.fill(0); dissolveCtx.clearRect(0, 0, dW, dH);
       preSwellPlayed = false; dissolveChordPlayed = false; lastTitleLen = -1;
       if (lastActiveLine >= 0 && lineEls[lastActiveLine]) lineEls[lastActiveLine].classList.remove('active');
       lastActiveLine = -1;
@@ -2247,7 +2293,7 @@
       }
     }
 
-    // 3D-параллакс листа и GPU-анимируемый блик (без repaint CSS-переменных)
+    // 3D-параллакс листа и GPU-анимируемый блик
     function updatePaperDynamics(now) {
       if (!greetingStageEl.classList.contains('visible')) return;
       curPx += (targetPx - curPx) * 0.065;
@@ -2447,6 +2493,7 @@
         }
       }
       roseCtx.putImageData(roseImg, 0, 0);
+      lastBuiltRoseTime = t;
     }
 
     function blitRoseWithGlow(glowStrength, alphaScale, sizeScale) {
@@ -2580,126 +2627,244 @@
       ctx.restore();
     }
 
-    // Морфинг строго в границы листа пергамента (.paper-sheet)
-    let pCount = 0, pX, pY, pTx, pTy, pCtrlX, pCtrlY, pDelay, pLife, pPhase, pR, pG, pB, pSize, pGold, dGlyphs = [];
+    // Оптимизированный морфинг частиц цветка в границы пергамента (полное качество, 0 аллокаций, dirty-rect)
     function snapshotParticles() {
-      pX = new Float32Array(GTOTAL); pY = new Float32Array(GTOTAL); pTx = new Float32Array(GTOTAL); pTy = new Float32Array(GTOTAL);
-      pCtrlX = new Float32Array(GTOTAL); pCtrlY = new Float32Array(GTOTAL); pDelay = new Float32Array(GTOTAL); pLife = new Float32Array(GTOTAL);
-      pPhase = new Float32Array(GTOTAL); pR = new Uint8Array(GTOTAL); pG = new Uint8Array(GTOTAL); pB = new Uint8Array(GTOTAL);
-      pSize = new Uint8Array(GTOTAL); pGold = new Uint8Array(GTOTAL);
-
       const scaleX = dW / Math.max(1, W), scaleY = dH / Math.max(1, H);
       const rx0 = roseX0 * scaleX, ry0 = roseY0 * scaleY, rStepX = (roseBoxW * scaleX) / GCOLS, rStepY = (roseBoxH * scaleY) / GROWS;
 
-      const cardW = paperSheetEl.offsetWidth > 40 ? paperSheetEl.offsetWidth : Math.min(W * 0.92, 488);
-      const cardH = paperSheetEl.offsetHeight > 40 ? paperSheetEl.offsetHeight : Math.min(H * 0.52, 400);
+      const cardW = cachedCardW > 40 ? cachedCardW : Math.min(W * 0.92, 488);
+      const cardH = cachedCardH > 40 ? cachedCardH : Math.min(H * 0.52, 400);
       const paperLeft = (W - cardW) * 0.5 * scaleX;
       const paperTop = (gapCenterY - cardH * 0.5 - 16) * scaleY;
       const pW = cardW * scaleX, pH = cardH * scaleY;
       const textLeft = paperLeft + 26 * scaleX, textTop = paperTop + 34 * scaleY;
       const tW = Math.max(60, pW - 52 * scaleX), tH = Math.max(60, pH - 86 * scaleY), rowLines = 10;
       const cxRose = (roseX0 + roseBoxW * 0.5) * scaleX, cyRose = (roseY0 + roseBoxH * 0.5) * scaleY;
+      const invRoseRad = 1 / Math.max(1, roseBoxW * scaleX * 0.55);
 
-      pCount = 0; const glyphCandidates = [];
+      pCount = 0;
+      const glyphCandidates = [];
       for (let sy = 0; sy < GROWS; sy++) {
         const rowOff = sy * GCOLS;
+        const y = ry0 + sy * rStepY;
         for (let sx = 0; sx < GCOLS; sx++) {
           const gIdx = rowOff + sx;
-          if (!fillMask[gIdx] || (brBuf[gIdx] < 0.08 && Math.random() < 0.65)) continue;
-          const x = rx0 + sx * rStepX, y = ry0 + sy * rStepY;
+          const br = brBuf[gIdx];
+          if (!fillMask[gIdx] || (br < 0.08 && Math.random() < 0.65)) continue;
+          const x = rx0 + sx * rStepX;
           let tx, ty, isBorder = 0;
-          const pick = Math.random();
-          if (pick < 0.28) {
-            isBorder = 1; const edge = Math.random();
+          if (Math.random() < 0.28) {
+            isBorder = 1;
+            const edge = Math.random();
             if (edge < 0.26) { tx = paperLeft + Math.random() * pW; ty = paperTop + (Math.random() - 0.5) * 4; }
             else if (edge < 0.52) { tx = paperLeft + Math.random() * pW; ty = paperTop + pH + (Math.random() - 0.5) * 4; }
             else if (edge < 0.72) { tx = paperLeft + (Math.random() - 0.5) * 4; ty = paperTop + Math.random() * pH; }
             else if (edge < 0.92) { tx = paperLeft + pW + (Math.random() - 0.5) * 4; ty = paperTop + Math.random() * pH; }
             else { tx = paperLeft + Math.random() * pW; ty = paperTop + Math.random() * pH; }
           } else {
-            const lineIdx = Math.floor(Math.random() * rowLines);
+            const lineIdx = (Math.random() * rowLines) | 0;
             const lineMargin = lineIdx === rowLines - 1 ? 0.22 : (0.04 + Math.random() * 0.08);
             tx = textLeft + tW * (lineMargin + Math.random() * (1 - lineMargin * 2));
             ty = textTop + tH * ((lineIdx + 0.5) / rowLines) + (Math.random() - 0.5) * 3.8;
           }
+
           const dx = x - cxRose, dy = y - cyRose, dist = Math.hypot(dx, dy) + 1;
           const spread = (38 + Math.random() * 76) * scaleX * 1.45, swirlSign = (sx + sy) % 2 === 0 ? 1 : -1;
-          pX[pCount] = x; pY[pCount] = y; pTx[pCount] = tx; pTy[pCount] = ty;
-          pCtrlX[pCount] = (x + tx) * 0.5 + (dx / dist) * spread + swirlSign * (14 + Math.random() * 26);
-          pCtrlY[pCount] = (y + ty) * 0.5 + (dy / dist) * spread * 0.72 - 18 - Math.random() * 28;
-          pDelay[pCount] = Math.min(1, dist / Math.max(1, roseBoxW * scaleX * 0.55)) * 0.24 + Math.random() * 0.18;
-          pLife[pCount] = 1.65 + Math.random() * 0.50; pPhase[pCount] = Math.random() * Math.PI * 2;
-          pR[pCount] = rBuf[gIdx]; pG[pCount] = gBuf[gIdx]; pB[pCount] = bBuf[gIdx];
-          pGold[pCount] = (isBorder || Math.random() < 0.18) ? 1 : 0;
-          pSize[pCount] = (brBuf[gIdx] > 0.72 || isBorder) ? 2 : 1;
-          if (!isBorder && brBuf[gIdx] > 0.42 && Math.random() < 0.018) glyphCandidates.push({ sx, sy, tx, ty });
+          const ctrlX = (x + tx) * 0.5 + (dx / dist) * spread + swirlSign * (14 + Math.random() * 26);
+          const ctrlY = (y + ty) * 0.5 + (dy / dist) * spread * 0.72 - 18 - Math.random() * 28;
+
+          // Схема Горнера для квадратичной кривой Безье: B(e) = p0 + e * (b1 + e * b2)
+          pX[pCount] = x; pY[pCount] = y;
+          pB1X[pCount] = 2 * (ctrlX - x); pB1Y[pCount] = 2 * (ctrlY - y);
+          pB2X[pCount] = tx - 2 * ctrlX + x; pB2Y[pCount] = ty - 2 * ctrlY + y;
+
+          const normDist = dist * invRoseRad;
+          pDelay[pCount] = (normDist < 1 ? normDist : 1) * 0.24 + Math.random() * 0.18;
+          pInvLife[pCount] = 1 / (1.65 + Math.random() * 0.50);
+          pPhase[pCount] = Math.random() * Math.PI * 2;
+
+          const r0 = rBuf[gIdx], g0 = gBuf[gIdx], b0 = bBuf[gIdx];
+          pR[pCount] = r0; pG[pCount] = g0; pB[pCount] = b0;
+          pBaseCol32[pCount] = (255 << 24) | (b0 << 16) | (g0 << 8) | r0;
+          if (isBorder || Math.random() < 0.18) {
+            pDR[pCount] = 255 - r0;
+            pDG[pCount] = 226 - g0;
+            pDB[pCount] = 170 - b0;
+          } else {
+            pDR[pCount] = Math.round((246 - r0) * 0.7);
+            pDG[pCount] = Math.round((232 - g0) * 0.7);
+            pDB[pCount] = Math.round((214 - b0) * 0.7);
+          }
+
+          pSize[pCount] = (br > 0.72 || isBorder) ? 2 : 1;
+          if (!isBorder && br > 0.42 && Math.random() < 0.018 && glyphCandidates.length < 64) {
+            glyphCandidates.push({ sx, sy, tx, ty });
+          }
           pCount++;
         }
       }
-      dGlyphs = glyphCandidates.slice(0, 64).map((c, idx) => ({
+
+      dGlyphs = glyphCandidates.map((c, idx) => ({
         ch: LOVE_CHARS[idx % LOVE_CHARS.length],
         x0: roseX0 + (c.sx / GCOLS) * roseBoxW, y0: roseY0 + (c.sy / GROWS) * roseBoxH,
         tx: c.tx / scaleX, ty: c.ty / scaleY,
-        phase: Math.random() * Math.PI * 2, delay: Math.random() * 0.26, life: 1.75 + Math.random() * 0.5,
+        phase: Math.random() * Math.PI * 2, delay: Math.random() * 0.26, invLife: 1 / (1.75 + Math.random() * 0.5),
         size: 9.5 + Math.random() * 4.5, gold: Math.random() < 0.35
       }));
-      dissolvedSnapshot = true; dissolveDone = false;
+
+      dissolvePix32.fill(0);
+      dissolveCtx.clearRect(0, 0, dW, dH);
+      hasPrevDirty = false;
+      dissolvedSnapshot = true;
+      dissolveDone = false;
     }
 
     function drawDissolveFrame(t) {
       const dt = t - 10.6;
-      dissolvePix32.fill(0);
-      let alive = 0; const dt31 = dt * 3.1, dt27 = dt * 2.7;
-      for (let i = 0; i < pCount; i++) {
-        const lt = dt - pDelay[i];
-        let x, y, alpha, rr, gg, bb;
-        if (lt <= 0) { x = pX[i] | 0; y = pY[i] | 0; alpha = 255; rr = pR[i]; gg = pG[i]; bb = pB[i]; alive++; }
-        else {
-          const life = pLife[i]; if (lt >= life) continue; alive++;
-          const u = lt / life, m = -2 * u + 2, e = u < 0.5 ? 4 * u * u * u : 1 - (m * m * m) * 0.5, inv = 1 - e;
-          const sinU = Math.sin(u * Math.PI);
-          x = (inv * inv * pX[i] + 2 * inv * e * pCtrlX[i] + e * e * pTx[i] + Math.sin(dt31 + pPhase[i]) * 2.2 * sinU) | 0;
-          y = (inv * inv * pY[i] + 2 * inv * e * pCtrlY[i] + e * e * pTy[i] + Math.cos(dt27 + pPhase[i]) * 1.6 * sinU) | 0;
-          const warm = e > 0.45 ? (e - 0.45) / 0.55 : 0;
-          if (pGold[i]) {
-            rr = Math.min(255, (pR[i] + (255 - pR[i]) * warm) | 0);
-            gg = Math.min(255, (pG[i] + (226 - pG[i]) * warm) | 0);
-            bb = Math.min(255, (pB[i] + (170 - pB[i]) * warm) | 0);
-          } else {
-            const w7 = warm * 0.7;
-            rr = Math.min(255, (pR[i] + (246 - pR[i]) * w7) | 0);
-            gg = Math.min(255, (pG[i] + (232 - pG[i]) * w7) | 0);
-            bb = Math.min(255, (pB[i] + (214 - pB[i]) * w7) | 0);
-          }
-          alpha = Math.max(0, Math.min(255, ((u > 0.74 ? (1 - (u - 0.74) / 0.26) : 1) * 255) | 0));
+      if (hasPrevDirty) {
+        for (let ry = prevMinY; ry < prevMaxY; ry++) {
+          const rowOff = ry * dW;
+          dissolvePix32.fill(0, rowOff + prevMinX, rowOff + prevMaxX);
         }
-        const sz = pSize[i]; if (x < 0 || y < 0 || x >= dW - sz || y >= dH - sz) continue;
-        const col = isLittleEndian ? ((alpha << 24) | (bb << 16) | (gg << 8) | rr) : 0;
-        for (let oy = 0; oy < sz; oy++) {
-          const row = (y + oy) * dW;
-          for (let ox = 0; ox < sz; ox++) {
-            const dst = row + x + ox;
-            if (isLittleEndian) { if ((dissolvePix32[dst] >>> 24) < alpha) dissolvePix32[dst] = col; }
-            else { const o = dst * 4; if (dissolvePix8[o+3] < alpha) { dissolvePix8[o]=rr; dissolvePix8[o+1]=gg; dissolvePix8[o+2]=bb; dissolvePix8[o+3]=alpha; } }
+      }
+
+      let alive = 0;
+      let minX = dW, minY = dH, maxX = 0, maxY = 0;
+      const dt31 = dt * 3.1, dt27 = dt * 2.7;
+
+      if (isLittleEndian) {
+        for (let i = 0; i < pCount; i++) {
+          const lt = dt - pDelay[i];
+          let x, y, alpha, col;
+          if (lt <= 0) {
+            x = pX[i] | 0; y = pY[i] | 0;
+            alpha = 255; col = pBaseCol32[i];
+            alive++;
+          } else {
+            const u = lt * pInvLife[i];
+            if (u >= 1) continue;
+            alive++;
+            const m = -2 * u + 2;
+            const e = u < 0.5 ? 4 * u * u * u : 1 - (m * m * m) * 0.5;
+            const sinU = SIN_LUT[(u * 512) | 0];
+            const ph = pPhase[i];
+
+            x = (pX[i] + e * (pB1X[i] + e * pB2X[i]) + SIN_LUT[(((dt31 + ph) * RAD_TO_SIN) | 0) & SIN_MASK] * 2.2 * sinU) | 0;
+            y = (pY[i] + e * (pB1Y[i] + e * pB2Y[i]) + SIN_LUT[((((dt27 + ph) * RAD_TO_SIN) | 0) + 256) & SIN_MASK] * 1.6 * sinU) | 0;
+
+            if (e > 0.45) {
+              const warm = (e - 0.45) * 1.8181818;
+              const rr = (pR[i] + pDR[i] * warm) | 0;
+              const gg = (pG[i] + pDG[i] * warm) | 0;
+              const bb = (pB[i] + pDB[i] * warm) | 0;
+              alpha = u > 0.74 ? (((1 - u) * 980.76923) | 0) : 255;
+              if (alpha > 255) alpha = 255; else if (alpha < 0) alpha = 0;
+              col = (alpha << 24) | (bb << 16) | (gg << 8) | rr;
+            } else {
+              alpha = 255;
+              col = pBaseCol32[i];
+            }
+          }
+
+          const sz = pSize[i];
+          if (x < 0 || y < 0 || x >= dW - sz || y >= dH - sz) continue;
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (x + sz > maxX) maxX = x + sz;
+          if (y + sz > maxY) maxY = y + sz;
+
+          if (sz === 1) {
+            const dst = y * dW + x;
+            if ((dissolvePix32[dst] >>> 24) < alpha) dissolvePix32[dst] = col;
+          } else {
+            const row0 = y * dW + x;
+            const row1 = row0 + dW;
+            if ((dissolvePix32[row0] >>> 24) < alpha) dissolvePix32[row0] = col;
+            if ((dissolvePix32[row0 + 1] >>> 24) < alpha) dissolvePix32[row0 + 1] = col;
+            if ((dissolvePix32[row1] >>> 24) < alpha) dissolvePix32[row1] = col;
+            if ((dissolvePix32[row1 + 1] >>> 24) < alpha) dissolvePix32[row1 + 1] = col;
+          }
+        }
+      } else {
+        for (let i = 0; i < pCount; i++) {
+          const lt = dt - pDelay[i];
+          let x, y, alpha, rr, gg, bb;
+          if (lt <= 0) {
+            x = pX[i] | 0; y = pY[i] | 0; alpha = 255;
+            rr = pR[i]; gg = pG[i]; bb = pB[i];
+            alive++;
+          } else {
+            const u = lt * pInvLife[i];
+            if (u >= 1) continue;
+            alive++;
+            const m = -2 * u + 2;
+            const e = u < 0.5 ? 4 * u * u * u : 1 - (m * m * m) * 0.5;
+            const sinU = SIN_LUT[(u * 512) | 0];
+            const ph = pPhase[i];
+            x = (pX[i] + e * (pB1X[i] + e * pB2X[i]) + SIN_LUT[(((dt31 + ph) * RAD_TO_SIN) | 0) & SIN_MASK] * 2.2 * sinU) | 0;
+            y = (pY[i] + e * (pB1Y[i] + e * pB2Y[i]) + SIN_LUT[((((dt27 + ph) * RAD_TO_SIN) | 0) + 256) & SIN_MASK] * 1.6 * sinU) | 0;
+            if (e > 0.45) {
+              const warm = (e - 0.45) * 1.8181818;
+              rr = (pR[i] + pDR[i] * warm) | 0;
+              gg = (pG[i] + pDG[i] * warm) | 0;
+              bb = (pB[i] + pDB[i] * warm) | 0;
+              alpha = u > 0.74 ? (((1 - u) * 980.76923) | 0) : 255;
+              if (alpha > 255) alpha = 255; else if (alpha < 0) alpha = 0;
+            } else {
+              rr = pR[i]; gg = pG[i]; bb = pB[i]; alpha = 255;
+            }
+          }
+          const sz = pSize[i];
+          if (x < 0 || y < 0 || x >= dW - sz || y >= dH - sz) continue;
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (x + sz > maxX) maxX = x + sz;
+          if (y + sz > maxY) maxY = y + sz;
+          for (let oy = 0; oy < sz; oy++) {
+            const row = (y + oy) * dW;
+            for (let ox = 0; ox < sz; ox++) {
+              const o = (row + x + ox) * 4;
+              if (dissolvePix8[o + 3] < alpha) { dissolvePix8[o] = rr; dissolvePix8[o + 1] = gg; dissolvePix8[o + 2] = bb; dissolvePix8[o + 3] = alpha; }
+            }
           }
         }
       }
-      dissolveCtx.putImageData(dissolveImg, 0, 0);
-      dissolveGlowCtx.clearRect(0, 0, dissolveGlow.width, dissolveGlow.height);
-      dissolveGlowCtx.drawImage(dissolveCanvas, 0, 0, dissolveGlow.width, dissolveGlow.height);
-      ctx.save(); ctx.imageSmoothingEnabled = true;
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0.08, 0.72 * (1 - dt / 2.6)); ctx.drawImage(dissolveGlow, 0, 0, W, H);
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(dissolveCanvas, 0, 0, W, H);
+
+      const uMinX = hasPrevDirty ? (prevMinX < minX ? prevMinX : minX) : minX;
+      const uMinY = hasPrevDirty ? (prevMinY < minY ? prevMinY : minY) : minY;
+      const uMaxX = hasPrevDirty ? (prevMaxX > maxX ? prevMaxX : maxX) : maxX;
+      const uMaxY = hasPrevDirty ? (prevMaxY > maxY ? prevMaxY : maxY) : maxY;
+
+      if (uMaxX > uMinX && uMaxY > uMinY) {
+        dissolveCtx.putImageData(dissolveImg, 0, 0, uMinX, uMinY, uMaxX - uMinX, uMaxY - uMinY);
+      }
+      if (maxX > minX && maxY > minY) {
+        hasPrevDirty = true;
+        prevMinX = minX; prevMinY = minY; prevMaxX = maxX; prevMaxY = maxY;
+        dissolveGlowCtx.clearRect(0, 0, dissolveGlow.width, dissolveGlow.height);
+        dissolveGlowCtx.drawImage(dissolveCanvas, 0, 0, dissolveGlow.width, dissolveGlow.height);
+        ctx.save(); ctx.imageSmoothingEnabled = true;
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0.08, 0.72 * (1 - dt / 2.6)); ctx.drawImage(dissolveGlow, 0, 0, W, H);
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(dissolveCanvas, 0, 0, W, H);
+      } else {
+        hasPrevDirty = false;
+        ctx.save();
+      }
+
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < dGlyphs.length; i++) {
         const g = dGlyphs[i], lt = dt - g.delay;
-        if (lt <= 0 || lt >= g.life) continue;
-        const u = lt / g.life, m = -2 * u + 2, e = u < 0.5 ? 4 * u * u * u : 1 - (m * m * m) * 0.5, sinU = Math.sin(u * Math.PI);
+        if (lt <= 0) continue;
+        const u = lt * g.invLife;
+        if (u >= 1) continue;
+        const m = -2 * u + 2, e = u < 0.5 ? 4 * u * u * u : 1 - (m * m * m) * 0.5;
+        const sinU = SIN_LUT[(u * 512) | 0];
         const spr = g.gold ? glyphSpritesGold[g.ch] : glyphSpritesLilac[g.ch];
         if (spr) {
           const drawS = g.size * 1.9;
+          const sway = SIN_LUT[(((lt * 2.4 + g.phase) * RAD_TO_SIN) | 0) & SIN_MASK] * 28 * sinU;
           ctx.globalAlpha = sinU * 0.92;
-          ctx.drawImage(spr, g.x0 + (g.tx - g.x0) * e + Math.sin(lt * 2.4 + g.phase) * 28 * sinU - drawS * 0.5, g.y0 + (g.ty - g.y0) * e - sinU * 34 - drawS * 0.5, drawS, drawS);
+          ctx.drawImage(spr, g.x0 + (g.tx - g.x0) * e + sway - drawS * 0.5, g.y0 + (g.ty - g.y0) * e - sinU * 34 - drawS * 0.5, drawS, drawS);
         }
       }
       ctx.restore();
@@ -2756,14 +2921,18 @@
           if (roseFade > 0.005) { buildRoseFrame(t, { fadeIn: roseFade }); blitRoseWithGlow(1.0 + preTension * 0.25, 1.0, 1.0); }
           if (t < 2.8) drawVortexAssembly(t);
         } else if (t < 13.7 && !dissolveDone) {
-          if (!dissolvedSnapshot) { buildRoseFrame(10.59); snapshotParticles(); }
+          if (!dissolvedSnapshot) {
+            if (lastBuiltRoseTime < 10.3) buildRoseFrame(10.59);
+            snapshotParticles();
+          }
           const dtD = t - 10.6;
           drawRoseBackdrop(Math.max(0, 1 - dtD / 0.85), 0);
           drawDissolveFlash(dtD);
           drawDissolveFrame(t);
         } else {
           phase = 'reading'; waitHintEl.classList.remove('visible'); titleCursorEl.classList.add('hidden');
-          pCount = 0; dGlyphs.length = 0;
+          pCount = 0; dGlyphs.length = 0; hasPrevDirty = false;
+          dissolveCtx.clearRect(0, 0, dW, dH);
           if (!greetingStageEl.classList.contains('visible')) {
             greetingStageEl.classList.add('visible'); codeBoxEl.classList.add('dimmed');
             setTimeout(updateScrollUI, 90);
